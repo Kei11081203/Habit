@@ -465,6 +465,8 @@ function prevWeight(date) {
   for (var s = addDays(date, -1); s >= CONFIG.trackStart; s = addDays(s, -1)) { var e = entry(s); if (e && e.weight !== undefined && e.weight !== '' && e.weight !== null) return Number(e.weight); }
   return null;
 }
+function hasVal(x) { return x !== undefined && x !== null && x !== ''; }
+function fmtSteps(n) { return Number(n).toLocaleString('ja-JP') + '歩'; }
 function signed(n, unit) { if (n === null || isNaN(n)) return '—'; var r = Math.round(n * 10) / 10; return (r > 0 ? '+' : (r < 0 ? '−' : '±')) + Math.abs(r).toFixed(1) + unit; }
 function twoDayX(date) {
   var a = judgeDay(date, entry(date)).sym, b = judgeDay(addDays(date, -1), entry(addDays(date, -1))).sym;
@@ -503,18 +505,19 @@ function weeks() {
   return out;
 }
 function weekStats(w) {
-  var c = { '◎': 0, '○': 0, '×': 0 }, wk = [], bd = [], ws = [], great = 0;
+  var c = { '◎': 0, '○': 0, '×': 0 }, wk = [], bd = [], ws = [], sp = [], great = 0;
   rangeDates(w.from, w.to).forEach(function (s) {
     var e = entry(s), j = judgeDay(s, e);
     if (c[j.sym] !== undefined) c[j.sym]++;
     j.parts.forEach(function (p) { if (p === '◎') great++; });
     if (e && e.values) { var m = mins(e.values.wake); if (m !== null) wk.push(m); var b = bedMins(e.values.bed); if (b !== null) bd.push(b); }
     if (e && e.weight !== undefined && e.weight !== '' && e.weight !== null) ws.push(Number(e.weight));
+    if (e && hasVal(e.steps)) sp.push(Number(e.steps));
   });
   var avg = function (a) { if (!a.length) return null; var t = 0; a.forEach(function (x) { t += x; }); return t / a.length; };
   var judged = c['◎'] + c['○'] + c['×'];
   return { c: c, judged: judged, rate: judged ? Math.round((c['◎'] + c['○']) / judged * 100) : null, great: great,
-    wake: avg(wk), bed: avg(bd), wChange: ws.length >= 2 ? ws[ws.length - 1] - ws[0] : null };
+    wake: avg(wk), bed: avg(bd), wChange: ws.length >= 2 ? ws[ws.length - 1] - ws[0] : null, steps: avg(sp) };
 }
 
 function habitLine(h, raw) {
@@ -529,6 +532,7 @@ function postText(date, slot) {
   var lines = ['残り' + remaining(date) + '日｜Day' + n + '｜' + (slot === 'morning' ? '朝' : '夜')];
   if (slot === 'night') { var jd = judgeDay(date, e).sym; lines.push('今日の判定 ' + (jd && jd !== '…' ? jd : '記入中')); }
   activeHabits(date).filter(function (h) { return h.slot === slot; }).forEach(function (h) { lines.push(habitLine(h, v[h.id])); });
+  if (slot === 'night' && hasVal(e.steps)) lines.push('歩数 ' + fmtSteps(e.steps));
   if (slot === 'morning' && e.weight !== undefined && e.weight !== '' && e.weight !== null) {
     var pw = prevWeight(date);
     lines.push('体重 ' + Number(e.weight).toFixed(1) + 'kg（前日比 ' + (pw === null ? '—' : signed(Number(e.weight) - pw, '')) + '）');
@@ -543,6 +547,7 @@ function weekPostText(w, idx) {
     '◎' + st.c['◎'] + '日 ○' + st.c['○'] + '日 ×' + st.c['×'] + '日',
     '平均起床 ' + fmtMins(st.wake) + '／平均就寝 ' + fmtBed(st.bed)];
   if (st.wChange !== null) lines.push('体重 ' + signed(st.wChange, 'kg'));
+  if (st.steps !== null) lines.push('平均歩数 ' + fmtSteps(Math.round(st.steps)));
   if (rw.idea) lines.push('来週：' + rw.idea);
   return lines.join('\n');
 }
@@ -575,6 +580,7 @@ function dataLine(date) {
   if (p > 0) opts.push('○以上の日は、これで' + p + '日目。');
   if (st >= 2) opts.push(st + '日連続でゼロの日なし。');
   if (w !== null && Math.abs(w - CONFIG.body.startWeight) >= 0.1) opts.push('体重は開始から' + signed(w - CONFIG.body.startWeight, 'kg') + '。');
+  var ed = entry(date); if (ed && hasVal(ed.steps) && Number(ed.steps) > 0) opts.push('今日の歩数は' + fmtSteps(ed.steps) + '。');
   if (!opts.length) return 'Day' + dayNumber(date) + '、積み上げ中。';
   return opts[hashStr('data:' + date) % opts.length];
 }
@@ -672,6 +678,7 @@ function viewToday() {
       (twoDayX(d) ? '<div class="warn">2日連続×です。明日は○（最低ライン）だけでも必ずやろう</div>' : '') +
       '<section class="card" style="padding-top:4px;padding-bottom:4px">' + rows + '</section>' +
       '<section class="card"><div class="note" style="margin-bottom:6px">朝の記録</div>' + activeHabits(d).filter(function (h) { return h.slot === 'morning'; }).map(function (h) { return '<div class="kv"><span>' + esc(habitLine(h, v[h.id])) + '</span>' + badge(judgeHabit(h, v[h.id])) + '</div>'; }).join('') + '</section>' +
+      '<section class="card"><label for="steps" style="display:block;font-size:13px;font-weight:700;color:var(--teal);margin-bottom:6px">今日の歩数</label><div style="display:flex;align-items:center;gap:8px"><input id="steps" data-body="steps" type="number" inputmode="numeric" min="0" step="1" style="flex:1" placeholder="例：8000" value="' + esc(e.steps) + '"><span style="font-size:15px">歩</span></div></section>' +
       '<section class="card"><label for="memoN" style="display:block;font-size:13px;font-weight:700;color:var(--teal);margin-bottom:6px">今日の振り返り（できなかった理由・気づき）</label><input id="memoN" data-memo="memoNight" type="text" style="width:100%" placeholder="例：昼にファストフードを我慢できた" value="' + esc(memoN) + '"></section>';
   }
   return '' +
@@ -689,6 +696,7 @@ function viewList() {
     if (v.wake) bits.push('起床' + v.wake.replace(/^0/, ''));
     if (v.walk !== undefined && v.walk !== '') bits.push('散歩' + v.walk + '分');
     if (e && e.weight) bits.push(Number(e.weight).toFixed(1) + 'kg');
+    if (e && hasVal(e.steps)) bits.push(fmtSteps(e.steps));
     var detail = bits.length ? bits.join('・') : (s > t ? '' : '未記録');
     if (j.sym === '…') detail = (detail ? detail + '・' : '') + '記入中';
     return '<a href="#" data-go="' + s + '"' + (s === t ? ' class="today"' : '') + '><span class="d">' + shortDate(s) + '</span><span class="x">' + esc(detail) + '</span>' + badge(j.sym) + '</a>';
@@ -704,7 +712,7 @@ function viewWeek() {
     if (future) return '<section class="card">' + head + '<div class="note">これから</div></section>';
     return '<section class="card">' + head +
       '<div class="tri"><div style="background:#E3EFF0;color:#1F4F55"><span style="font-size:12px">◎の日</span><b>' + st.c['◎'] + '</b></div><div style="background:#FBF0D2;color:#5C4600"><span style="font-size:12px">○の日</span><b>' + st.c['○'] + '</b></div><div style="background:#F7DEDB;color:#8A1F12"><span style="font-size:12px">×の日</span><b>' + st.c['×'] + '</b></div></div>' +
-      '<div class="grid2" style="margin-bottom:10px"><div class="kv"><span>平均起床</span><b>' + fmtMins(st.wake) + '</b></div><div class="kv"><span>平均就寝</span><b>' + fmtBed(st.bed) + '</b></div><div class="kv"><span>○以上の割合</span><b>' + (st.rate === null ? '—' : st.rate + '%') + '</b></div><div class="kv"><span>体重の変化</span><b>' + signed(st.wChange, 'kg') + '</b></div></div>' +
+      '<div class="grid2" style="margin-bottom:10px"><div class="kv"><span>平均起床</span><b>' + fmtMins(st.wake) + '</b></div><div class="kv"><span>平均就寝</span><b>' + fmtBed(st.bed) + '</b></div><div class="kv"><span>○以上の割合</span><b>' + (st.rate === null ? '—' : st.rate + '%') + '</b></div><div class="kv"><span>体重の変化</span><b>' + signed(st.wChange, 'kg') + '</b></div><div class="kv"><span>平均歩数</span><b>' + (st.steps === null ? '—' : fmtSteps(Math.round(st.steps))) + '</b></div></div>' +
       '<label class="field" style="font-size:13px;font-weight:700;color:var(--teal);margin-bottom:8px">できなかった理由（1行）<input type="text" data-week="' + w.from + '" data-k="reason" value="' + esc(rw.reason) + '" placeholder="例：木曜は夜ふかしで7時を過ぎた"></label>' +
       '<label class="field" style="font-size:13px;font-weight:700;color:var(--teal);margin-bottom:10px">来週の工夫<input type="text" data-week="' + w.from + '" data-k="idea" value="' + esc(rw.idea) + '" placeholder="例：22時にスマホを充電器に置く"></label>' +
       '<button class="secondary" style="height:46px;font-size:14px" data-copyweek="' + i + '">週の振り返りをXの投稿文にコピー</button></section>';
@@ -712,7 +720,9 @@ function viewWeek() {
 }
 
 function chartSvg(series) {
-  var key = series, label = { weight: '体重', fat: '体脂肪率', muscle: '筋肉量' }[series], unit = series === 'fat' ? '%' : 'kg';
+  var key = series, label = { weight: '体重', fat: '体脂肪率', muscle: '筋肉量', steps: '歩数' }[series], unit = series === 'fat' ? '%' : (series === 'steps' ? '歩' : 'kg');
+  var dec = series === 'steps' ? 0 : 1;
+  var num = function (v) { return series === 'steps' ? Math.round(v).toLocaleString('ja-JP') : v.toFixed(1); };
   var pts = rangeDates(CONFIG.trackStart, CONFIG.trackEnd).map(function (s, i) { var e = entry(s); var v = e && e[key] !== undefined && e[key] !== '' && e[key] !== null ? Number(e[key]) : null; return { i: i, s: s, v: v }; });
   var have = pts.filter(function (p) { return p.v !== null; });
   if (have.length === 0) return '<div class="note" style="padding:24px 0;text-align:center">' + label + 'の記録がまだありません</div>';
@@ -725,10 +735,12 @@ function chartSvg(series) {
   var line = have.map(function (p) { return X(p.i).toFixed(1) + ',' + Y(p.v).toFixed(1); }).join(' ');
   var avg = have.map(function (p) { var win = have.filter(function (q) { return q.i <= p.i && q.i > p.i - 7; }); var t = 0; win.forEach(function (q) { t += q.v; }); return X(p.i).toFixed(1) + ',' + Y(t / win.length).toFixed(1); }).join(' ');
   var g = goals.map(function (v) { return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="#B9C2CE" stroke-dasharray="4 4"/><text x="' + (L - 4) + '" y="' + (Y(v) + 3).toFixed(1) + '" text-anchor="end" font-size="10" fill="#5A6070">' + v + '</text>'; }).join('');
-  var ticks = [hi - pad2, lo + pad2].map(function (v) { return '<text x="' + (L - 4) + '" y="' + (Y(v) + 3).toFixed(1) + '" text-anchor="end" font-size="10" fill="#5A6070">' + v.toFixed(1) + '</text>'; }).join('');
+  var ticks = [hi - pad2, lo + pad2].map(function (v) { return '<text x="' + (L - 4) + '" y="' + (Y(v) + 3).toFixed(1) + '" text-anchor="end" font-size="10" fill="#5A6070">' + (series === 'steps' ? (v / 1000).toFixed(1) + 'k' : v.toFixed(1)) + '</text>'; }).join('');
   var dots = have.map(function (p) { return '<circle cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="3" fill="#2B2D5C"/>'; }).join('');
   var first = have[0].v, last = have[have.length - 1].v;
-  return '<div class="note" style="margin-bottom:4px">最新 ' + last.toFixed(1) + unit + '　記録開始から ' + signed(last - first, unit) + '</div>' +
+  var avgAll = 0; have.forEach(function (p) { avgAll += p.v; }); avgAll /= have.length;
+  var headLine = series === 'steps' ? '最新 ' + num(last) + unit + '　平均 ' + num(avgAll) + unit : '最新 ' + last.toFixed(1) + unit + '　記録開始から ' + signed(last - first, unit);
+  return '<div class="note" style="margin-bottom:4px">' + headLine + '</div>' +
     '<svg role="img" aria-label="' + label + 'の推移" width="100%" viewBox="0 0 ' + W + ' ' + H + '">' + g + (goals.length ? '' : ticks) +
     '<polyline points="' + avg + '" fill="none" stroke="#F0A04B" stroke-width="2"/><polyline points="' + line + '" fill="none" stroke="#2B2D5C" stroke-width="2"/>' + dots +
     '<text x="' + L + '" y="' + (H - 6) + '" font-size="10" fill="#5A6070">' + shortDate(CONFIG.trackStart).replace(/（.）/, '') + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end" font-size="10" fill="#5A6070">' + shortDate(CONFIG.trackEnd).replace(/（.）/, '') + '</text></svg>' +
@@ -742,12 +754,12 @@ function viewStats() {
   var fp = CONFIG.focusPeriod, fd = rangeDates(fp.from, fp.to), wakeN = 0, bedN = 0, wakeG = 0, bedG = 0;
   var hw = CONFIG.habits.filter(function (h) { return h.id === 'wake'; })[0], hb = CONFIG.habits.filter(function (h) { return h.id === 'bed'; })[0];
   fd.forEach(function (s) { var e = entry(s), v = (e && e.values) || {}; if (v.wake) { wakeN++; if (judgeHabit(hw, v.wake) === '◎') wakeG++; } if (v.bed) { bedN++; if (judgeHabit(hb, v.bed) === '◎') bedG++; } });
-  var seg = [['weight', '体重'], ['fat', '体脂肪率'], ['muscle', '筋肉量']].map(function (s) { return '<button data-series="' + s[0] + '" aria-pressed="' + (UI.series === s[0]) + '">' + s[1] + '</button>'; }).join('');
+  var seg = [['weight', '体重'], ['fat', '体脂肪率'], ['muscle', '筋肉量'], ['steps', '歩数']].map(function (s) { return '<button data-series="' + s[0] + '" aria-pressed="' + (UI.series === s[0]) + '">' + s[1] + '</button>'; }).join('');
   return '' +
     '<section class="card"><h2>マイルストーン（' + esc(CONFIG.milestone.label) + '）</h2><div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:30px;font-weight:700">' + st.pass + '</span><span class="note" style="font-size:14px">／ 目標' + CONFIG.milestone.target + '日</span></div>' +
       '<div class="bar" role="img" aria-label="目標' + CONFIG.milestone.target + '日のうち' + st.pass + '日達成" style="margin:8px 0"><div style="width:' + pct + '%"></div></div><div style="font-size:13px;font-weight:600;color:' + (st.need > st.open && st.pass < CONFIG.milestone.target ? '#8A1F12' : 'var(--teal-dark)') + '">見込み：' + st.outlook + '（判定前の日 残り' + st.open + '日）</div></section>' +
     '<div class="grid3"><div class="stat"><span>今の継続</span><span>' + st.cur + '日</span></div><div class="stat"><span>最長記録</span><span>' + st.best + '日</span></div><div class="stat"><span>○以上の累計</span><span>' + st.pass + '日</span></div></div>' +
-    '<section class="card"><h2>からだ</h2><div class="seg">' + seg + '</div>' + chartSvg(UI.series) + '</section>' +
+    '<section class="card"><h2>からだと活動量</h2><div class="seg">' + seg + '</div>' + chartSvg(UI.series) + '</section>' +
     '<section class="card"><h2>項目ごとの◎の割合</h2>' + rates.map(function (r) {
       var p = r.pct === null ? 0 : r.pct;
       return '<div style="display:flex;align-items:center;gap:10px;font-size:13px;margin:8px 0"><span style="width:56px">' + esc(r.h.label) + '</span><div class="bar" style="flex:1"><div style="width:' + p + '%;' + (worst && r === worst ? 'background:var(--bad)' : '') + '"></div></div><span style="width:40px;text-align:right;font-weight:700">' + (r.pct === null ? '—' : r.pct + '%') + '</span></div>';
