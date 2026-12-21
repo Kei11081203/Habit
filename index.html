@@ -244,6 +244,7 @@ var CONFIG = {
       { k: 'r_say' },      // 内省⑥　今日の宣言
       { k: 'video' },      // モチベ動画（videosにリンクがあるときだけ出る。日替わり）
       { k: 'timer', habit: 'boki', icon: 'book', t: '簿記を始めましょう', run: '簿記中', s: '今は「{boki}」', btn: '簿記スタート', end: '今日はここまで' },
+      { k: 'timer', habit: 'boki', part: 'video', to: '2027-03-31', icon: 'book', t: '簿記の動画を見ましょう', run: '動画を見ています', s: '任意（運動が始まる4月まで）。見た分は簿記の時間に足されます', btn: '動画スタート', end: '今日はここまで', skipLabel: '今日は見ない' },
       { k: 'timer', habit: 'en',   icon: 'talk', t: '英語の時間です', run: '英語中', s: '◎{great}分　○単語{ok}分 か AIと英語で{ok}分話す', btn: '英語スタート', end: '今日はここまで' },
       { k: 'timer', habit: 'ex',   icon: 'ex',   t: '今日は{ex}です', run: '{ex}中', s: '◎{great}分　○ストレッチ{ok}分', btn: 'スタート', end: '終わった' },
     ] },
@@ -310,7 +311,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-21.3';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-21.4';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -686,7 +687,7 @@ function viewRoutine() {
     }
     card = '<section class="card rt"><div class="rt-top"><span class="mono">Step ' + (i + 1) + ' / ' + st.length + '</span>' + (i > 0 || running ? '<button class="rt-back" data-rt="back">' + (running ? 'やめる' : '← 戻る') + '</button>' : '') + '</div>' + prog +
       '<h1>' + esc(title) + '</h1><p class="s">' + esc(sub) + '</p><div class="rt-vis">' + vis + '</div>' + btn +
-      (skip ? '<button class="rt-skip" data-rt="skip">今日はスキップ</button>' : '<div style="height:12px"></div>') + '</section>';
+      (skip ? '<button class="rt-skip" data-rt="skip">' + esc(s.skipLabel || '今日はスキップ') + '</button>' : '<div style="height:12px"></div>') + '</section>';
   }
   return practice + tabs + card + recordCard(date, notStarted() ? PRACTICE : entry(date), true);
 }
@@ -699,7 +700,7 @@ function rtAction(kind, arg) {
     return;
   }
   if (!s) return;
-  if (kind === 'skip') { if (s.k === 'timer') e.values[s.habit] = '0'; rtAdvance(e, key); return; }
+  if (kind === 'skip') { if (s.k === 'timer') setPart(e, s, s.part ? null : 0); rtAdvance(e, key); return; }
   if (kind === 'next' && s.k.indexOf('r_') === 0 && !reflectReady(s, e)) return;
   if (kind === 'next') { if (s.k === 'memo') { var m = $('rtMemo'); e.memoNight = m ? m.value : ''; } rtAdvance(e, key); return; }
   if (kind === 'opt') { e.values[s.habit] = arg; rtAdvance(e, key); return; }
@@ -710,7 +711,7 @@ function rtAction(kind, arg) {
   if (s.k === 'timer') {
     if (!e.rt.run) { e.rt.run = Date.now(); rtSave(); render(); return; }
     var mn = Math.min(180, Math.max(1, Math.round((Date.now() - e.rt.run) / 60000)));
-    e.values[s.habit] = String(mn); toast(mn + '分を記録しました'); rtAdvance(e, key); return;
+    setPart(e, s, mn); toast(mn + '分を記録しました'); rtAdvance(e, key); return;
   }
   if (s.k === 'photo') { openCamera(s.photo, { date: date, practice: notStarted(), onDone: function () { rtAdvance(rtEntry(), key); } }); }
 }
@@ -905,6 +906,16 @@ function videoCard(slot) {
     '<div class="kv"><span>今の動画</span><b style="font-family:inherit">' + now + '</b></div>' +
     '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><button class="primary" data-vpick="' + slot + '">' + (has ? '動画を選び直す' : '動画を選ぶ') + '</button>' + (has ? '<button class="secondary" data-vdel="' + slot + '">自分の動画を外す</button>' : '') + '</div>' +
     '<input type="file" id="videoFile_' + slot + '" data-vfile="' + slot + '" accept="video/*" class="hidden"></section>';
+}
+
+/* 1つの習慣を複数のステップで測るとき（例：簿記の問題＋動画）は、ステップごとの分を合計して記録する */
+function setPart(e, s, mn) {
+  var key = s.part || 'main';
+  e.parts = e.parts || {}; e.parts[s.habit] = e.parts[s.habit] || {};
+  if (mn === null) delete e.parts[s.habit][key]; else e.parts[s.habit][key] = mn;
+  var ps = e.parts[s.habit], ks = Object.keys(ps);
+  if (!ks.length) { if (!s.part) e.values[s.habit] = '0'; return; }
+  e.values[s.habit] = String(ks.reduce(function (a, k) { return a + Number(ps[k] || 0); }, 0));
 }
 function baselineDate(kind) {
   if (PHOTO_KEYS[photoKey(CONFIG.photoStart, kind)]) return CONFIG.photoStart;
