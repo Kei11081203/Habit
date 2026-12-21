@@ -387,7 +387,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.8';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.9';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -1674,7 +1674,7 @@ function checkUpdate(manual) {
   if (typeof fetch === 'undefined' || location.protocol === 'file:') { if (manual) toast('ここでは確認できません'); return; }
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (txt) {
     var m = txt.match(/var APP_VERSION = '([^']+)'/);
-    if (m && m[1] !== APP_VERSION) { NEW_VERSION = m[1]; render(); }
+    if (m && m[1] !== APP_VERSION) { NEW_VERSION = m[1]; render(); fetch(location.pathname, { cache: 'reload' }).catch(function () {}); }
     else if (manual) toast('最新の版です（' + APP_VERSION + '）');
   }).catch(function () { if (manual) toast('確認できませんでした（電波を確かめてください）'); });
 }
@@ -1740,7 +1740,13 @@ function init() {
     var vw = t.closest('button[data-view]'); if (vw) { openViewer(vw.getAttribute('data-view')); return; }
     var go = t.closest('a[data-go]'); if (go) { ev.preventDefault(); UI.date = go.getAttribute('data-go'); UI.tab = 'day'; render(); toTop(); return; }
     var se = t.closest('button[data-series]'); if (se) { UI.series = se.getAttribute('data-series'); render(); return; }
-    if (t.closest('#doUpdate')) { location.replace(location.pathname + '?v=' + encodeURIComponent(NEW_VERSION || Date.now())); return; }
+    if (t.closest('#doUpdate')) {
+      // ホーム画面のアイコンが開くページ（?なし）の保存済みコピーも新しくしてから開き直す。
+      // まだ配信側が古いときは、今回だけ ?v= つきで新しい版を開く（数分後には ?なしも新しくなる）
+      var go2 = function (fresh) { location.replace(location.pathname + (fresh ? '' : '?v=' + encodeURIComponent(NEW_VERSION || Date.now()))); };
+      fetch(location.pathname, { cache: 'reload' }).then(function (r) { return r.text(); }).then(function (txt) { go2(txt.indexOf("var APP_VERSION = '" + NEW_VERSION + "'") >= 0); }, function () { go2(false); });
+      return;
+    }
     if (t.closest('#checkUpd')) { checkUpdate(true); return; }
     if (t.closest('#export')) { doExport(); return; }
     if (t.closest('#importBtn')) { $('importFile').click(); return; }
