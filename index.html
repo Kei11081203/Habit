@@ -163,8 +163,36 @@
 
   /* Habit Chain：体重・PROGRESS・VAULT */
   /* 画面全体は動かさず、中身だけをスクロールする（下のタブがずれないように） */
-  html, body { height: 100%; overflow: hidden; }
-  #scroller { position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  /* 画面いっぱいの枠（縦は画面の実寸）を作り、上を中身、下をタブにする。タブは固定配置に頼らないので、どの画面でも一番下に来る */
+  html, body { overflow: hidden; }
+  #shell { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; display: flex; flex-direction: column; }
+  #scroller { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  #shell nav.tabs { position: static; flex: none; }
+  #shell main { padding-bottom: 28px; }
+  .rmx { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 12px -20px 0; padding: 0 20px; scrollbar-width: none; }
+  .rmx::-webkit-scrollbar { display: none; }
+  .rmx-in { position: relative; height: 118px; }
+  .rmx-line { position: absolute; top: 33px; height: 2px; background: rgba(255,255,255,.08); }
+  .rmx-fill { position: absolute; top: 33px; height: 2px; background: var(--acc); }
+  .rmx-n { position: absolute; top: 0; width: 72px; margin-left: -36px; text-align: center; }
+  .rmx-n .s { font: 500 10px "JetBrains Mono", monospace; color: var(--muted); letter-spacing: .06em; height: 14px; white-space: nowrap; }
+  .rmx-n .ph { font: 600 9px "JetBrains Mono", monospace; color: var(--acc); height: 12px; white-space: nowrap; }
+  .rmx-n .dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--line2); background: var(--bg); margin: 2px auto 0; }
+  .rmx-n.ms .dot { border-radius: 3px; transform: rotate(45deg); }
+  .rmx-n.done .dot { background: var(--acc); border-color: var(--acc); } .rmx-n.cur .dot { border-color: var(--acc); box-shadow: 0 0 0 4px rgba(61,155,255,.15); }
+  .rmx-n .w { font: 600 13px "Inter Tight", sans-serif; color: var(--ink); margin-top: 8px; white-space: nowrap; }
+  .rmx-n.done .w { color: var(--muted); }
+  .rmx-n .d { font-size: 10px; color: var(--dim); margin-top: 2px; white-space: nowrap; }
+  .rmx-me { position: absolute; top: 23px; width: 4px; height: 22px; margin-left: -2px; border-radius: 2px; background: var(--ink); }
+  .rmx-me span { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); font: 600 10px "JetBrains Mono", monospace; color: #05070b; background: var(--ink); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+  .ptabs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border-bottom: 1px solid var(--line); margin: 10px -4px 0; }
+  .ptabs button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 10px; color: var(--dim); font-size: 13px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .ptabs button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .ptabs button[aria-selected=true] { color: var(--ink); border-bottom-color: var(--acc); }
+  .pspan { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+  .pseg { display: flex; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
+  .pseg button { border: 0; background: none; color: var(--muted); font-size: 12px; padding: 6px 12px; border-radius: 8px; min-height: 32px; }
+  .pseg button[aria-pressed=true] { background: rgba(255,255,255,.08); color: var(--ink); }
   .blue { color: var(--acc) !important; }
   .amber { color: #f2b45a !important; }
   .wbig { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
@@ -232,11 +260,11 @@
 </style>
 </head>
 <body>
-<div id="scroller"><div class="app">
+<div id="shell"><div id="scroller"><div class="app">
   <header><div class="hd"><div><div class="mono" id="hdrEye"></div><div class="hdrow"><b class="num" id="hdrDay"></b><span id="hdrDate"></span></div></div><div class="hdr-r"><div class="mono" id="hdrRLabel">Momentum</div><b class="num" id="hdrRemain"></b></div></div></header>
   <main id="view"></main>
 </div></div>
-<nav class="tabs" aria-label="画面切り替え"><div class="in" id="tabs"></div></nav>
+<nav class="tabs" aria-label="画面切り替え"><div class="in" id="tabs"></div></nav></div>
 <div id="cam" class="cam hidden" role="dialog" aria-modal="true" aria-label="写真を撮る"></div>
 <div id="viewer" class="viewer hidden" role="dialog" aria-modal="true" aria-label="写真を見る"></div>
 <input type="file" id="camFallback" accept="image/*" class="hidden">
@@ -359,7 +387,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.3';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.5';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -860,9 +888,10 @@ function viewPhoto() {
     return '<div class="shot">' + thumbHTML(t, p.id) + '<div style="font-size:13px;font-weight:600;text-align:center">' + esc(p.label) + '</div></div>';
   }).join('') + '</div><div class="note" style="margin-top:10px">撮影は夜のルーティン（歯みがきの後）で行います。写真はこのスマホのアプリの中だけに保存され、写真アプリには入りません。</div></section>';
   var k = UI.cmp;
-  var seg = '<div class="seg" style="margin-bottom:8px">' + CONFIG.photos.map(function (p) { return '<button data-cmp="' + p.id + '" aria-pressed="' + (UI.cmp === p.id) + '">' + esc(p.label) + '</button>'; }).join('') + '</div>';
-  var seg2 = '<div class="seg">' + [['d7', '日ごと'], ['w6', '週ごと'], ['m6', '月ごと'], ['h6', '半年ごと']].map(function (x) { return '<button data-span="' + x[0] + '" aria-pressed="' + (UI.span === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
-  var baseCard = '<section class="card" style="border-color:var(--acc2)"><h2>基準</h2><div class="shots">' + CONFIG.photos.map(function (p) {
+  var PI = { front: '<circle cx="12" cy="5" r="2.5"/><path d="M8 21v-7l-2-1 1-5h10l1 5-2 1v7"/>', hairline: '<path d="M5 13c0-5 3-9 7-9s7 4 7 9"/><path d="M6 10c3-2 9-2 12 0"/>', crown: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/>' };
+  var seg = '<div class="ptabs" role="tablist">' + CONFIG.photos.map(function (p) { return '<button role="tab" data-cmp="' + p.id + '" aria-selected="' + (UI.cmp === p.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + PI[p.id] + '</svg>' + esc(p.label) + '</button>'; }).join('') + '</div>';
+  var seg2 = '<div class="pspan"><span class="note">期間</span><div class="pseg">' + [['d7', '日'], ['w6', '週'], ['m6', '月'], ['h6', '半年']].map(function (x) { return '<button data-span="' + x[0] + '" aria-pressed="' + (UI.span === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
+  var baseCard = '<section class="card" style="border-color:var(--acc2)"><h2>基準（比べるときのスタート）</h2><div class="shots">' + CONFIG.photos.map(function (p) {
     var k = photoKey('base', p.id), has = PHOTO_KEYS[k];
     var pic = has ? '<button class="thumb" data-view="' + k + '" aria-label="' + esc('基準の' + p.label + 'を大きく見る') + '"><img class="thumb" data-photo="' + k + '" alt=""></button>' : '<div class="thumb empty">まだ</div>';
     var btn = has ? '<button class="secondary small" style="height:36px;font-size:12px" data-basere="' + p.id + '">撮り直す</button>' : '<button class="primary small" style="height:36px;font-size:12px" data-basecam="' + p.id + '">撮る</button>';
@@ -874,7 +903,7 @@ function viewPhoto() {
     return '<div class="shot">' + (d ? thumbHTML(d, k) : '<div class="thumb empty">なし</div>') + '<div style="font-size:12px;text-align:center"><b>' + esc(pt.label) + '</b><br><span class="note">' + (d ? md(d) + (weightOn(d) != null ? ' ・ ' + fx(weightOn(d), 1) + 'kg' : '') : '—') + '</span></div></div>';
   }).join('') + '</div>';
   var spanNote = { d7: '1日前〜6日前', w6: '1週間前〜6週間前', m6: '1か月前〜6か月前', h6: '半年前〜3年前' }[UI.span];
-  return baseCard + today + '<section class="card"><h2>比べる</h2>' + seg + seg2 + '</section>' + '<section class="card"><h2>' + esc(kindLabel(k)) + '：' + spanNote + '</h2>' + grid + '</section>';
+  return today + baseCard + '<section class="card"><span class="mono">Compare · 比べる</span>' + seg + seg2 + '<div class="note" style="margin:12px 0 8px">' + esc(kindLabel(k)) + '：' + spanNote + '</div>' + grid + '</section>';
 }
 
 /* ===================== 画面：記録一覧・週 ===================== */
@@ -965,8 +994,8 @@ function reflectCard(s, date, e, st, i) {
     body = '<div class="rspeak">' + mic() + '上から順に読む</div><div class="rp">' +
       rung('Day 1000 · ' + CONFIG.goalDate.slice(0, 7).replace('-', '.'), C.goal, false) +
       (yg ? rung(yg.from.slice(0, 4) + '年', yg.label, false) : '') +
-      rung('今の3か月 · ' + md(m.from) + '〜' + md(m.to), m.label, true, bar, !sn) +
-      (sn ? rung('今の範囲', sn, false, '', true) : '') + '</div>';
+      rung('今の3か月 · ' + md(m.from) + '〜' + md(m.to), m.label, true, bar) +
+      (sn ? rung('今の範囲', sn, false) : '') + rung('今日', '→ 次のステップで、自分で決める', false, '', true) + '</div>';
   } else if (s.k === 'r_today') {
     var m2 = currentMilestone(date), sn2 = studyNow(date);
     body = '<div class="rp" style="font-size:14px;line-height:1.7"><div class="rlbl">この1つがつながる先</div>今の3か月：<b>' + esc(m2.label) + '</b>' + (sn2 ? '<br>今の範囲：<b>' + esc(sn2) + '</b>' : '') + '</div>' +
@@ -1440,21 +1469,23 @@ function fuelSheet() {
 function roadmapCard() {
   if (!BODY.plan || !series('体重').length) return '';
   var P = BODY.plan, i = stageInfo(), w0 = startVal('体重'), wf = P.stages[P.stages.length - 1]['体重'];
-  var pos = function (w) { return clampN((w0 - w) / (w0 - wf), 0, 1) * 100; };
   var st = function (k) { return i.allDone || k < i.idx ? 'done' : k === i.idx ? 'cur' : ''; };
-  var nodes = P.stages.map(function (x, k) {
-    var lab = '<div class="rm-lab ' + (k % 2 ? 'dn' : 'up') + '"><b>' + (k + 1) + '</b> ' + x['体重'] + '</div>';
-    return '<div class="rm-node ' + st(k) + (x.milestone ? ' ms' : '') + '" style="left:' + pos(x['体重']) + '%">' + lab + '</div>';
-  }).join('');
+  var GAP = 76, X0 = 30, xs = function (k) { return X0 + (k + 1) * GAP; }, W = xs(P.stages.length - 1) + 40;
+  // 「今」の位置：直前の目標と次の目標のあいだを体重で割り振る
+  var pts = [{ w: w0 }].concat(P.stages.map(function (x) { return { w: x['体重'] }; })), meX = X0;
+  for (var k = 0; k < pts.length - 1; k++) { var a1 = pts[k].w, b1 = pts[k + 1].w; if (i.now <= a1 && i.now >= b1) { meX = X0 + k * GAP + (a1 - i.now) / (a1 - b1 || 1) * GAP; break; } if (i.now < b1) meX = X0 + (k + 1) * GAP; }
+  var nodes = '<div class="rmx-n done" style="left:' + X0 + 'px"><div class="s">START</div><div class="ph"></div><div class="dot"></div><div class="w">' + fx(w0, 1) + '</div><div class="d">' + P.start.date.slice(5).replace('-', '/') + '</div></div>' +
+    P.stages.map(function (x, k) {
+      return '<div class="rmx-n ' + st(k) + (x.milestone ? ' ms' : '') + '" style="left:' + xs(k) + 'px"><div class="s">STEP ' + (k + 1) + '</div><div class="ph">' + esc(x.milestone || '') + '</div><div class="dot"></div><div class="w">' + x['体重'] + '</div><div class="d">' + x.date.slice(5).replace('-', '/') + 'まで</div></div>';
+    }).join('');
+  var track = '<div class="rmx" id="rmx" data-me="' + Math.round(meX) + '"><div class="rmx-in" style="width:' + W + 'px"><div class="rmx-line" style="left:' + X0 + 'px;width:' + (xs(P.stages.length - 1) - X0) + 'px"></div><div class="rmx-fill" style="left:' + X0 + 'px;width:' + Math.max(0, meX - X0) + 'px"></div>' + nodes +
+    '<div class="rmx-me" style="left:' + meX + 'px"><span>今 ' + fx(i.now, 1) + '</span></div></div></div>';
   var rows = '';
   if (UI.roadOpen) P.stages.forEach(function (x, k) {
     rows += '<div class="kv" style="' + (st(k) === 'done' ? 'opacity:.5' : '') + '"><span style="' + (st(k) === 'cur' ? 'color:var(--acc)' : '') + '">' + esc(x.name) + (x.milestone ? ' <span class="tag">' + esc(x.milestone) + '</span>' : '') + '</span><b>' + x['体重'] + 'kg</b><span class="note">' + x.date.slice(5).replace('-', '/') + 'まで</span></div>';
   });
   return '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mono">Roadmap · 体重</span><span class="tag">' + pace() + '</span></div>' +
-    '<div class="rm"><div class="rm-base"></div><div class="rm-fill" style="width:' + pos(i.now) + '%"></div>' + nodes +
-      '<div class="rm-me" style="left:' + pos(i.now) + '%"><span>今 ' + fx(i.now, 1) + '</span></div></div>' +
-    '<div class="rm-ends"><span>START ' + fx(w0, 1) + '</span><span>' + wf + ' kg</span></div>' +
-    '<div class="note" style="font-size:11px;margin-top:4px">● STEP（番号と目標kg）　◆ PHASE（大きな節目）</div>' +
+    track + '<div class="note" style="font-size:11px;margin-top:2px">横にスクロールできます　● STEP　◆ PHASE（大きな節目）　単位 kg</div>' +
     '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px"><div><div class="mono" style="color:var(--acc)">' + (i.allDone ? 'COMPLETE' : esc(i.stage.name) + ' <span style="color:var(--dim)">/ ' + P.stages.length + '</span>') + '</div>' +
       '<div style="font-size:22px;font-weight:600;margin-top:2px">' + (i.allDone ? 'FINAL 達成' : 'あと ' + fx(i.now - i.stage['体重'], 1) + '<small class="note"> kg で ' + i.stage['体重'] + 'kg</small>') + '</div></div>' +
       '<div class="note" style="text-align:right;line-height:1.6">期限 ' + i.stage.date.slice(0, 7).replace('-', '.') + '<br>' + (i.allDone ? '' : esc(i.phase.milestone || '') + ' ' + i.phase['体重'] + 'kgまで あと ' + fx(i.now - i.phase['体重'], 1)) + '</div></div>' +
@@ -1624,7 +1655,7 @@ function render() {
   $('view').innerHTML = updateBanner() + topBanners() + V() + (UI.fuel ? fuelSheet() : '');
   hydratePhotos(); hydrateVideo(); tick();
   if (UI.tab === 'today') countUpWeight();
-  if (UI.tab === 'progress') drawWeightChart();
+  if (UI.tab === 'progress') { drawWeightChart(); var rx = $('rmx'); if (rx && !UI.rmxKeep) rx.scrollLeft = Math.max(0, Number(rx.getAttribute('data-me')) - rx.clientWidth / 2); }
 }
 var NEW_VERSION = null;
 function checkUpdate(manual) {
