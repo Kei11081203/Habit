@@ -200,6 +200,8 @@
   .setup .card p { font-size: 12px !important; }
   .setup .primary { height: 44px; background: var(--card2); color: var(--ink); border: 1px solid var(--line2); box-shadow: none; font-size: 14px; border-radius: 14px; }
   .setup .secondary { height: 44px; font-size: 14px; border-radius: 14px; }
+  .dc-r { display: flex; justify-content: space-between; padding: 7px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
+  .dc-r:last-child { border-bottom: 0; } .dc-r span { color: var(--muted); } .dc-r b { font-family: "Inter Tight", sans-serif; }
   .blue { color: var(--acc) !important; }
   .amber { color: #f2b45a !important; }
   .wbig { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
@@ -395,7 +397,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.21';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.22';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -718,6 +720,20 @@ function viewRoutine() {
   }).join('') + '</div>';
   var practice = notStarted() ? '<div class="good">' + jpDate(CONFIG.trackStart) + 'までは練習モードです。押しても記録は保存されません。<button class="rt-back" data-rt="practiceReset" style="color:#a9c6ff;text-decoration:underline">練習を最初から</button></div>' : '';
   var card;
+  if (!s && key === 'night') {
+    // 夜のルーティンまで終わった日は「DAY COMPLETE」。日付が変わる（朝4:00）まで、この画面のまま
+    var ev = e.values || {}, wv0 = weightOn(date), sl0 = sleepMins(date);
+    var chk = function (k) { var d = rtDone(e, k, date); return '<div class="dc-r"><span>' + CONFIG.routine[k].name + ' routine</span><b class="' + (d ? 'blue' : '') + '">' + (d ? '✓ 完了' : '—') + '</b></div>'; };
+    card = '<section class="card rt"><div class="rt-top"><span class="mono">Day ' + (date < CONFIG.planStart ? 0 : dayNumber(date)) + '</span><button class="rt-back" data-rt="back">← 戻る</button></div>' +
+      '<h1>Day complete</h1><p class="s">今日のルーティンを走りきりました。おつかれさまでした。</p>' +
+      '<div class="rt-vis"><div class="done-badge"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div></div>' +
+      '<div class="rp" style="margin-bottom:12px">' + RK.map(chk).join('') +
+        '<div class="dc-r"><span>起床</span><b>' + (ev.wake ? ev.wake.replace(/^0/, '') : '—') + '</b></div>' +
+        '<div class="dc-r"><span>布団に入る</span><b>' + (ev.bed ? ev.bed.replace(/^0/, '') : '—') + '</b></div>' +
+        '<div class="dc-r"><span>体重</span><b>' + (wv0 == null ? '—' : fx(wv0, 2) + 'kg') + '</b></div></div>' +
+      '<div class="next"><div><div class="mono">Next</div><div style="color:var(--muted);font-size:14px;margin-top:4px">Morning routine</div></div><b class="num">6:00</b></div></section>';
+    return practice + tabs + card + recordCard(date, entry(date), true);
+  }
   if (!s) {
     var nxt = RK[RK.indexOf(key) + 1];
     card = '<section class="card rt"><div class="rt-top"><span class="mono">' + R.name + ' routine</span>' + (st.length ? '<button class="rt-back" data-rt="back">← 戻る</button>' : '') + '</div>' +
