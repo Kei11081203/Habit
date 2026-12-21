@@ -164,7 +164,7 @@
   /* Habit Chain：体重・PROGRESS・VAULT */
   /* 画面全体は動かさず、中身だけをスクロールする（下のタブがずれないように） */
   /* 画面いっぱいの枠（縦は画面の実寸）を作り、上を中身、下をタブにする。タブは固定配置に頼らないので、どの画面でも一番下に来る */
-  html, body { overflow: hidden; }
+  html, body { overscroll-behavior: none; }   /* 画面の外にはみ出した部分を切り取らないよう、overflow:hidden は使わない */
   #shell { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; display: flex; flex-direction: column; }
   #scroller { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   #shell nav.tabs { position: static; flex: none; }
@@ -387,7 +387,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.6';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.7';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
