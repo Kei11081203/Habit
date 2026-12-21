@@ -319,6 +319,7 @@ var CONFIG = {
   // {ex}=今日の運動（月水金は筋トレ）{boki}=簿記の今の範囲 {great}{ok}=その習慣の◎○の分数
   routine: {
     morning: { name: 'Morning', jp: '朝', next: 'お昼に会いましょう', at: '12:00', steps: [
+      { k: 'bath',  slot: 'wake', icon: 'sun', t: 'Mamba mentality.', s: '今日の自分に勝つのは、布団を出たこの瞬間から', btn: 'Mamba mode, on' },
       { k: 'wake',  icon: 'sun',   t: 'おはようございます', s: 'タップすると起床時刻を記録します', btn: '起きた' },
       { k: 'tap',   icon: 'face',  t: '顔を洗いましょう', s: '冷たい水で、目を覚ます', btn: '洗った' },
       { k: 'tap',   icon: 'cream', t: '保湿しましょう', s: '化粧水と乳液で', btn: '保湿した' },
@@ -326,6 +327,7 @@ var CONFIG = {
       { k: 'weigh', icon: 'scale', t: '体重を測ってください', s: 'TANITAに乗って、記録が送られたら押してください' },
       { k: 'tap',   icon: 'water', t: '水とサプリを飲みましょう', s: 'コップ1杯の水で、サプリも一緒に', btn: '飲んだ' },
       { k: 'timer', habit: 'walk', icon: 'walk', t: '散歩に行きましょう', run: '散歩中', s: '日光を浴びて、体内時計をリセット', btn: '散歩スタート', end: '散歩から戻った' },
+      { k: 'tap',   icon: 'shake', t: 'プロテインを飲みましょう', s: 'プロテイン60g（水割り）', btn: '飲んだ' },
       { k: 'tap',   icon: 'rest',  t: 'クールタイム', s: '水を飲んで、机に向かう準備', btn: '準備できた' },
       { k: 'r_win' },      // 内省①　昨日の前進
       { k: 'r_ideal' },    // 内省②　1000日後の自分（音読）
@@ -334,7 +336,6 @@ var CONFIG = {
       { k: 'r_say' },      // 内省⑥　今日の宣言
       { k: 'video' },      // モチベ動画（videosにリンクがあるときだけ出る。日替わり）
       { k: 'timer', habit: 'boki', icon: 'book', t: '簿記を始めましょう', run: '簿記中', s: '今は「{boki}」', btn: '簿記スタート', end: '今日はここまで' },
-      { k: 'timer', habit: 'boki', part: 'video', to: '2027-03-31', icon: 'book', t: '簿記の動画を見ましょう', run: '動画を見ています', s: '任意（運動が始まる4月まで）。見た分は簿記の時間に足されます', btn: '動画スタート', end: '今日はここまで', skipLabel: '今日は見ない' },
       { k: 'timer', habit: 'en',   icon: 'talk', t: '英語の時間です', run: '英語中', s: '◎{great}分　○単語{ok}分 か AIと英語で{ok}分話す', btn: '英語スタート', end: '今日はここまで' },
       { k: 'timer', habit: 'ex',   icon: 'ex',   t: '今日は{ex}です', run: '{ex}中', s: '◎{great}分　○ストレッチ{ok}分', btn: 'スタート', end: '終わった' },
     ] },
@@ -403,7 +404,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.28';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.34';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -736,7 +737,7 @@ function viewRoutine() {
       '<div class="rp" style="margin-bottom:12px">' + RK.map(chk).join('') +
         '<div class="dc-r"><span>起床</span><b>' + (ev.wake ? ev.wake.replace(/^0/, '') : '—') + '</b></div>' +
         '<div class="dc-r"><span>布団に入る</span><b>' + (ev.bed ? ev.bed.replace(/^0/, '') : '—') + '</b></div>' +
-        '<div class="dc-r"><span>体重</span><b>' + (wv0 == null ? '—' : fx(wv0, 2) + 'kg') + '</b></div></div>' +
+        '<div class="dc-r"><span>体重</span><b>' + (wv0 == null ? '—' : '取り込み済み') + '</b></div></div>' +
       '<div class="next"><div><div class="mono">Next</div><div style="color:var(--muted);font-size:14px;margin-top:4px">Morning routine</div></div><b class="num">6:00</b></div></section>';
     return practice + tabs + card + recordCard(date, entry(date), true);
   }
@@ -757,15 +758,16 @@ function viewRoutine() {
     var vis = '', btn = '', skip = true;
     var ic = s.icon === 'ex' ? (exToday(date) === '筋トレ' ? 'dumb' : 'bike') : s.icon;
     if (s.k === 'bath') {
-      vis = PHOTO_KEYS[vkey('bath')] ? '<video id="rtVideo" data-vkey="' + vkey('bath') + '" class="myvid" playsinline controls preload="metadata"></video>' :
-        '<div><div class="ring">' + icon('bath') + '</div><div class="goal">「保存」タブで、お風呂で流す動画を選べます</div></div>';
+      var sl = s.slot || 'bath';
+      vis = PHOTO_KEYS[vkey(sl)] ? '<video id="rtVideo" data-vkey="' + vkey(sl) + '" class="myvid" playsinline controls preload="metadata"></video>' :
+        '<div><div class="ring">' + icon(s.icon || 'bath') + '</div><div class="goal">SETTINGSで、ここで流す' + esc(VSLOTS[sl].label) + 'を選べます</div></div>';
       skip = true;
       btn = '<button class="primary" data-rt="act">' + esc(s.btn) + '</button>';
     } else if (s.k === 'weigh') {
       var wv = weightOn(date), ws = UI.weigh || (wv != null && e.weighed ? 'done' : 'idle');
       if (ws === 'busy') { vis = '<div><div class="ring" style="font-size:15px;color:var(--muted)">取り込み中…</div><div class="goal">TANITA → Health Planet → スプレッドシート</div></div>'; btn = '<button class="primary" disabled style="opacity:.4">取り込み中…</button>'; }
       else if (ws === 'done') {
-        vis = wv != null ? '<div style="text-align:center"><div class="note">今日の体重は</div><div class="big num" style="font-size:60px;margin-top:6px">' + fx(wv, 2) + '<small class="note" style="font-size:16px"> kg</small></div><div class="goal">7日平均 ' + fx(trend('体重'), 2) + ' kg</div></div>'
+        vis = wv != null ? '<div style="text-align:center"><div class="mono">Trend weight · 7日平均</div><div class="big num" style="font-size:60px;margin-top:6px">' + fx(trend('体重'), 2) + '<small class="note" style="font-size:16px"> kg</small></div><div class="goal">今日のぶんを取り込みました</div></div>'
           : '<div style="text-align:center"><div class="ring">' + icon('scale') + '</div><div class="goal">今日の記録はまだ届いていません。<br>少し待ってから、もう一度取り込めます</div></div>';
         btn = wv != null ? '<button class="primary" data-rt="next">次へ</button><button class="rt-skip" data-rt="act">もう一度取り込む</button>' : '<button class="primary" data-rt="act">もう一度取り込む</button>';
         skip = false;
@@ -896,7 +898,8 @@ function recordCard(date, e, compact) {
   var extra = '<div class="rec"><span>睡眠（寝つき' + (CONFIG.sleepLatency || 0) + '分を引いた推定）</span><b class="' + (sl === null ? 'e' : '') + '">' + (sl === null ? '—' : fmtDur(sl)) + '</b></div>' +
     '<div class="rec"><span>歩数</span><b class="' + (e && hasVal(e.steps) ? '' : 'e') + '">' + (e && hasVal(e.steps) ? fmtSteps(e.steps) : '—') + '</b></div>' +
     '<div class="rec"><span>間食（プロテイン＋ナッツ）</span><b class="' + (e && e.snack ? '' : 'e') + '">' + (e && e.snack ? '食べた' : '—') + '</b><span class="tag">記録のみ</span></div>' +
-    '<div class="rec"><span>体重</span><b class="' + (weightOn(date) == null ? 'e' : '') + '">' + (weightOn(date) == null ? '—' : fx(weightOn(date), 2) + 'kg') + '</b><span class="tag">記録のみ</span></div>';
+    (compact ? '<div class="rec"><span>体重</span><b class="' + (weightOn(date) == null ? 'e' : '') + '">' + (weightOn(date) == null ? '—' : '取り込み済み') + '</b><span class="tag">記録のみ</span></div>'
+      : '<div class="rec"><span>体重</span><b class="' + (weightOn(date) == null ? 'e' : '') + '">' + (weightOn(date) == null ? '—' : fx(weightOn(date), 2) + 'kg') + '</b><span class="tag">記録のみ</span></div>');
   if (isRest(date)) extra += '<div class="rec"><span>この日</span><b class="blue">おやすみ（○×なし）</b></div>';
   var memo = e ? (e.memoNight !== undefined ? e.memoNight : (e.memo || e.memoMorning || '')) : '';
   var rf = (e && e.reflect) || {};
@@ -1058,7 +1061,7 @@ function reflectSet(k, val) {
 function videoId(url) { var m = String(url || '').match(/(?:shorts\/|youtu\.be\/|[?&]v=|embed\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : ''; }
 function todayVideo(date) { var vs = CONFIG.videos || []; if (!vs.length) return ''; var n = Math.max(0, diffDays(CONFIG.trackStart, date)); return vs[n % vs.length]; }
 
-var VSLOTS = { morning: { key: 'video|main', label: '朝の動画', desc: '内省のあとに流す動画です。YouTubeのリンクより優先して流れます。' }, bath: { key: 'video|bath', label: 'お風呂の動画', desc: '夜のルーティンの最初、お風呂のときに流す動画です。' } };
+var VSLOTS = { wake: { key: 'video|wake', label: '起きる前の動画', desc: '朝いちばん、布団の中で見る短い動画です（縦型のショート1本、30秒くらい）。' }, morning: { key: 'video|main', label: '朝の動画', desc: '内省のあとに流す動画です。YouTubeのリンクより優先して流れます。' }, bath: { key: 'video|bath', label: 'お風呂の動画', desc: '夜のルーティンの最初、お風呂のときに流す動画です。' } };
 function vkey(slot) { return VSLOTS[slot].key; }
 function putVideo(slot, file) {
   var k = vkey(slot);
@@ -1192,7 +1195,7 @@ function viewVault() {
   var file = '<section class="card"><h2>記録のファイル（念のため）</h2><div style="display:flex;flex-direction:column;gap:8px"><button class="secondary small" id="export">記録をファイルに書き出す</button><button class="secondary small" id="importBtn">記録をファイルから復元する</button></div><input type="file" id="importFile" accept="application/json,.json" class="hidden">' +
     '<div id="importConfirm" class="hidden" style="margin-top:10px"><p style="margin:0 0 10px;font-size:14px">今の記録を、選んだファイルの内容で置き換えます。よろしいですか？（写真は変わりません）</p><div class="grid2"><button class="secondary small" id="importCancel">やめる</button><button class="primary small" id="importOk">置き換える</button></div></div></section>';
   var setupHead = '<div class="setup-head"><span class="mono">Setup</span><span class="note">最初の1回だけ。ふだんは触らなくてOK</span></div>';
-  return backup + rest + app + '<div class="setup">' + setupHead + conn + videoCard('morning') + videoCard('bath') + '</div>';
+  return backup + rest + app + '<div class="setup">' + setupHead + conn + videoCard('wake') + videoCard('morning') + videoCard('bath') + '</div>';
 }
 /* ===================== カメラ ===================== */
 var CAM = { opts: {}, stream: null, kind: null, facing: 'user', ghost: true, timer: 0, busy: false, shot: null };
@@ -1469,7 +1472,7 @@ function weightCard() {
   return '<section class="card wcard">' +
     '<div class="mono">Trend weight · 7日平均</div>' +
     '<div class="wbig"><span class="num" id="wBig" data-v="' + fx(tr, 2) + '">' + fx(tr, 2) + '</span><small>kg</small></div>' +
-    '<div class="wsub"><span>今朝<b>' + (bKey(last.t) === bKey(t) ? fx(last.y, 2) : '—') + '</b></span><span>1週間<b class="' + (tr7 != null && tr - tr7 < 0 ? 'blue' : '') + '">' + (tr7 == null ? '—' : sgn(tr - tr7, 2)) + '</b></span><span>' + (i.allDone ? '目標' : i.stage.name + 'まで') + '<b>' + toStep + (i.allDone ? '' : '<small>kg</small>') + '</b></span></div>' +
+    '<div class="wsub"><span>1週間<b class="' + (tr7 != null && tr - tr7 < 0 ? 'blue' : '') + '">' + (tr7 == null ? '—' : sgn(tr - tr7, 2)) + '</b></span><span>' + (i.allDone ? '目標' : i.stage.name + 'まで') + '<b>' + toStep + (i.allDone ? '' : '<small>kg</small>') + '</b></span></div>' +
     '<div class="wweek"><div class="wrow"><div><div class="note">今週の平均</div><b class="num" style="font-size:22px">' + fx(wk.thisAvg, 2) + '</b><small class="note"> kg</small></div>' +
       '<div class="note" style="text-align:right;line-height:1.6">' + (wk.rest ? 'REST WEEK・キープで合格<br>' : '') + '目標 <b style="color:var(--ink)">' + fx(wk.target, 1) + '</b> kg 以下<br>' + (hit ? '<span class="blue">達成ペース</span>' : wk.thisAvg == null ? '—' : 'あと ' + fx(wk.thisAvg - wk.target, 2) + ' kg') + '</div></div>' +
       '<div class="bar" style="margin:10px 0"><div style="width:' + Math.round(wk.prog * 100) + '%"></div></div><div class="wdots">' + dots + '</div></div>' +
