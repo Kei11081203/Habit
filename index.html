@@ -403,7 +403,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.26';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.27';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -1529,7 +1529,7 @@ function roadmapCard() {
       '<div class="rm-goal"><div><div class="mono" style="color:var(--acc)">Next · ' + esc(i.stage.name) + ' / ' + P.stages.length + '</div><div class="rm-big num">' + i.stage['体重'] + '<small> kg</small></div></div><div class="note" style="text-align:right">' + Number(i.stage.date.slice(5, 7)) + '/' + Number(i.stage.date.slice(8)) + 'まで</div></div>' +
       '<div class="rm-two">' +
         '<div><div class="note">' + esc(i.stage.name) + 'まで</div><b class="num">あと ' + fx(i.now - i.stage['体重'], 1) + '<small> kg</small></b></div>' +
-        '<div><div class="note">' + esc(i.phase.milestone || 'FINAL') + '（' + i.phase['体重'] + 'kg）まで</div><b class="num">あと ' + fx(i.now - i.phase['体重'], 1) + '<small> kg</small></b></div>' +
+        '<div><div class="note">' + esc(i.phase.milestone || 'FINAL') + 'まで</div><b class="num">あと ' + fx(i.now - i.phase['体重'], 1) + '<small> kg</small></b></div>' +
       '</div></div>') +
     rows + '<button class="secondary small" data-road style="margin-top:12px">' + (UI.roadOpen ? '閉じる' : 'すべてのSTEPを見る') + '</button></section>';
 }
