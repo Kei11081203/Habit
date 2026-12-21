@@ -137,6 +137,28 @@
   .done-badge svg { width: 54px; stroke: var(--green); fill: none; stroke-width: 2.4; }
   .next { border-top: 1px solid var(--line); margin-top: 6px; padding: 16px 0 10px; display: flex; justify-content: space-between; align-items: center; }
   .next b { font-size: 26px; }
+  .rp { background: var(--card2); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; width: 100%; text-align: left; }
+  .rread { font-size: 18px; line-height: 1.75; font-weight: 600; }
+  .rread em { font-style: normal; color: #a9c6ff; }
+  .rlbl { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .rwhy { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .rwhy b { color: var(--ink); font-weight: 600; }
+  .rspeak { display: flex; align-items: center; gap: 8px; justify-content: center; color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+  .rspeak svg { width: 18px; height: 18px; stroke: var(--acc); fill: none; stroke-width: 1.8; }
+  .rbody { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 18px 0 14px; }
+  .rchips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rchip { border: 1px solid var(--line2); background: var(--card2); border-radius: 14px; padding: 9px 13px; font-size: 14px; min-height: 40px; text-align: left; }
+  .rchip[aria-pressed=true] { border-color: var(--acc); color: #a9c6ff; background: rgba(76,141,255,.10); }
+  .rung { display: flex; gap: 14px; }
+  .rung .dt { width: 14px; display: flex; flex-direction: column; align-items: center; }
+  .rung .dt i { width: 12px; height: 12px; border-radius: 6px; border: 2px solid var(--acc); background: var(--bg); margin-top: 5px; flex-shrink: 0; }
+  .rung .dt u { flex: 1; width: 2px; background: var(--line2); text-decoration: none; }
+  .rung.now .dt i { background: var(--acc); box-shadow: 0 0 0 5px rgba(76,141,255,.18); }
+  .rung .tx { padding-bottom: 14px; } .rung .tx .mono { font-size: 10px; } .rung .tx div.l { font-size: 15px; font-weight: 600; line-height: 1.5; margin-top: 2px; }
+  .vid { width: 72%; aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+  .myvid { width: 100%; max-height: 62vh; border-radius: 18px; background: #000; border: 1px solid var(--line); }
+  .vid.wide { width: 100%; aspect-ratio: 16 / 9; }
+  .vid iframe { width: 100%; height: 100%; border: 0; display: block; }
   /* カメラ */
   .cam { position: fixed; inset: 0; background: #000; z-index: 50; display: flex; flex-direction: column; }
   .cam .stage { position: relative; flex: 1; overflow: hidden; }
@@ -206,26 +228,59 @@ var CONFIG = {
       { k: 'wake',  icon: 'sun',   t: 'おはようございます', s: 'タップすると起床時刻を記録します', btn: '起きた' },
       { k: 'tap',   icon: 'face',  t: '顔を洗いましょう', s: '冷たい水で、目を覚ます', btn: '洗った' },
       { k: 'tap',   icon: 'cream', t: '保湿しましょう', s: '化粧水と乳液で', btn: '保湿した' },
-      { k: 'photo', photo: 'front' },
-      { k: 'photo', photo: 'hairline' },
-      { k: 'photo', photo: 'crown' },
+      { k: 'tap',   icon: 'tooth', t: '歯をみがきましょう', s: '', btn: 'みがいた' },
       { k: 'tap',   icon: 'scale', t: '体重を測りましょう', s: '数字は体重アプリで記録', btn: '測った' },
       { k: 'tap',   icon: 'water', t: '水とサプリを飲みましょう', s: 'コップ1杯の水で、サプリも一緒に', btn: '飲んだ' },
       { k: 'timer', habit: 'walk', icon: 'walk', t: '散歩に行きましょう', run: '散歩中', s: '日光を浴びて、体内時計をリセット', btn: '散歩スタート', end: '散歩から戻った' },
       { k: 'tap',   icon: 'rest',  t: 'クールタイム', s: '水を飲んで、机に向かう準備', btn: '準備できた' },
-      { k: 'timer', habit: 'ex',   icon: 'ex',   t: '今日は{ex}です', run: '{ex}中', s: '◎{great}分　○ストレッチ{ok}分', btn: 'スタート', end: '終わった' },
+      { k: 'r_win' },      // 内省①　昨日の前進
+      { k: 'r_ideal' },    // 内省②　1000日後の自分（音読）
+      { k: 'r_ladder' },   // 内省③　今いる場所
+      { k: 'r_today' },    // 内省④　今日やる1つ
+      { k: 'r_say' },      // 内省⑥　今日の宣言
+      { k: 'video' },      // モチベ動画（videosにリンクがあるときだけ出る。日替わり）
       { k: 'timer', habit: 'boki', icon: 'book', t: '簿記を始めましょう', run: '簿記中', s: '今は「{boki}」', btn: '簿記スタート', end: '今日はここまで' },
-      { k: 'timer', habit: 'en',   icon: 'talk', t: '英語の時間です', run: '英語中', s: '◎{great}分　○単語{ok}分 か AIと英語で{ok}分話す', btn: '英語スタート', end: '今日はここまで' }
+      { k: 'timer', habit: 'en',   icon: 'talk', t: '英語の時間です', run: '英語中', s: '◎{great}分　○単語{ok}分 か AIと英語で{ok}分話す', btn: '英語スタート', end: '今日はここまで' },
+      { k: 'timer', habit: 'ex',   icon: 'ex',   t: '今日は{ex}です', run: '{ex}中', s: '◎{great}分　○ストレッチ{ok}分', btn: 'スタート', end: '終わった' },
     ] },
     lunch: { name: 'Lunch', jp: '昼', next: '夜に会いましょう', at: '21:30', steps: [
       { k: 'choice', habit: 'lunch', icon: 'food', t: 'お昼の時間です', s: '何を食べましたか？' }
     ] },
     night: { name: 'Night', jp: '夜', next: '明日の朝に会いましょう', at: '6:00', steps: [
-      { k: 'steps', icon: 'step', t: '今日の歩数は？', s: '近い数字を選んで、±500で合わせる' },
-      { k: 'memo',  icon: 'pen',  t: '今日の一言', s: 'できなかった理由・気づき・明日の自分へ' },
-      { k: 'tap',   icon: 'pill', t: '薬を飲みましょう', s: '寝る前の薬を、水と一緒に', btn: '飲んだ' },
-      { k: 'bed',   icon: 'moon', t: 'おやすみなさい', s: 'タップすると就寝時刻を記録します', btn: '寝る' }
+      { k: 'tap',   icon: 'bath',  t: 'お風呂に入りましょう', s: '今日の疲れを流す', btn: '入った' },
+      { k: 'bath',  icon: 'bath',  t: '動画を流しながら温まる', s: '湯船につかって、ゆっくり', btn: '見た' },
+      { k: 'steps', icon: 'step',  t: '今日の歩数は？', s: '近い数字を選んで、±500で合わせる' },
+      { k: 'memo',  icon: 'pen',   t: '今日の振り返り', s: 'できなかった理由・気づき・明日の自分へ' },
+      { k: 'tap',   icon: 'bath',  t: 'お風呂を出ましょう', s: '体が冷えないうちに', btn: '出た' },
+      { k: 'tap',   icon: 'cream', t: '保湿しましょう', s: '顔と体に、お風呂上がりすぐ', btn: '保湿した' },
+      { k: 'tap',   icon: 'dryer', t: '髪を乾かしましょう', s: '根元からしっかり', btn: '乾かした' },
+      { k: 'tap',   icon: 'tooth', t: '歯をみがきましょう', s: '', btn: 'みがいた' },
+      { k: 'photo', photo: 'front' },
+      { k: 'photo', photo: 'hairline' },
+      { k: 'photo', photo: 'crown' },
+      { k: 'tap',   icon: 'pill',  t: '薬を飲みましょう', s: '寝る前の薬を、水と一緒に', btn: '飲んだ' },
+      { k: 'bed',   icon: 'moon',  t: 'おやすみなさい', s: 'タップすると就寝時刻を記録します', btn: '寝る' }
     ] }
+  },
+  // モチベ動画：YouTubeのリンクを並べる（ショートもOK）。1日1本、順番に流れる
+  videos: [
+    'https://youtu.be/R0Zq07nEztE'
+  ],
+  // 内省（運動→内省→学習）。【】で囲んだところは青く強調される
+  reflect: {
+    ideal: '2029年10月、私は東京エレクトロンの【業務戦略企画部】で働いている。\n需要・生産・お金の数字をつないで、【経営の判断を速くする】人として頼られている。\n朝の習慣が体と頭を支え、【家族との時間】も守れている。',
+    why: '計画と現場の両方がわかる自分の強みを、一番大きな舞台で試したい。家族に誇れる働き方をしたい。',
+    goal: 'TELの業務戦略企画部に内定する',
+    sayGoal: '業務戦略企画部で働いている',
+    yearGoals: [
+      { from: '2027-01-01', to: '2027-12-31', label: '簿記2級に合格し、数字で話せる土台をつくる' }
+    ],
+    todayIdeas: {
+      boki: ['簿記：今日の範囲の問題を解く', '簿記：昨日まちがえたところを解き直す'],
+      en: ['英語：単語を覚える', '英語：AIと英語で話す'],
+      common: ['仕事：一番大事なことを午前中に終わらせる', '体：22:30に布団に入る']
+    },
+    obstacles: [['寝不足でだるい', '○（最低ライン）の1ページだけやる'], ['仕事が長引く', '昼休みに10分だけ前に進める'], ['スマホを見てしまう', 'スマホを別の部屋で充電する'], ['気分が乗らない', 'タイマーを5分だけ回して始める']]
   },
   // マイルストーン：期間ごとに1つ。habitを書くとその習慣、書かないと1日の判定で数える。7割の日で○以上なら達成
   milestones: [
@@ -465,6 +520,9 @@ function hhmm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
 
 var ICONS = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  bath: '<path d="M3 12h18v3a5 5 0 01-5 5H8a5 5 0 01-5-5zM6 12V6a2 2 0 014 0M6 20l-1 2M18 20l1 2"/>',
+  dryer: '<path d="M14 5a5 5 0 100 10h6V5zM9 14l-2 7h4l1-6M20 8h2M20 12h2"/>',
+  tooth: '<path d="M7 3c-2.5 0-4 2-4 4.5 0 3 1.5 4.5 2 7S6 21 7.5 21 9 17 10 15.5c.5-.8 1.5-.8 2 0C13 17 13 21 14.5 21s1.5-4 2-6.5 2-4 2-7C18.5 5 17 3 14.5 3c-1.5 0-2.5 1-3.5 1S8.5 3 7 3z"/>',
   pill: '<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M9.6 8.7l4.8 7.6"/>',
   cream: '<rect x="8" y="8" width="8" height="13" rx="2"/><path d="M10 8V5h4v3M10 3h4"/>',
   face: '<path d="M12 3c-3 4-5 6.5-5 9.5a5 5 0 0010 0C17 9.5 15 7 12 3z"/>',
@@ -529,6 +587,7 @@ function rtSave() { if (!notStarted()) save(); }
 function exToday(date) { return [1, 3, 5].indexOf(toDate(date).getDay()) >= 0 ? '筋トレ' : 'エアロバイク'; }
 function stepsFor(key, date) {
   return CONFIG.routine[key].steps.filter(function (s) {
+    if (s.k === 'video' && !(CONFIG.videos || []).length && !PHOTO_KEYS[vkey('morning')]) return false;
     if (s.from && date < s.from) return false;
     if (s.to && date > s.to) return false;
     if (s.habit && !habitFor(s.habit, date)) return false;
@@ -570,13 +629,20 @@ function viewRoutine() {
       '<div class="next"><div><div class="mono">Next</div><div style="color:var(--muted);font-size:14px;margin-top:4px">' + R.next + '</div></div><b class="num">' + R.at + '</b></div>' +
       (nxt && !rtDone(e, nxt, date) ? '<button class="primary" data-rk="' + nxt + '">' + CONFIG.routine[nxt].jp + 'のルーティンを始める</button>' : '') + '</section>';
   } else {
+    if (s.k.indexOf('r_') === 0) return practice + tabs + reflectCard(s, date, e, st, i) + recordCard(date, notStarted() ? PRACTICE : entry(date), true);
     var h = s.habit ? habitFor(s.habit, date) : null, running = s.k === 'timer' && e.rt.run;
+    if (s.k === 'video') { s = { k: 'video', t: '気持ちを上げる', s: '再生ボタンを押して、見たら勉強へ' }; }
     var title = s.k === 'photo' ? kindLabel(s.photo) + 'を撮りましょう' : fillT(running ? s.run : s.t, date, h);
     var sub = s.k === 'photo' ? CONFIG.photos.filter(function (p) { return p.id === s.photo; })[0].tip : fillT(s.s, date, h);
     var prog = '<div class="rt-prog">' + st.map(function (_, j) { return '<i class="' + (j < i ? 'd' : (j === i ? 'n' : '')) + '"></i>'; }).join('') + '</div>';
     var vis = '', btn = '', skip = true;
     var ic = s.icon === 'ex' ? (exToday(date) === '筋トレ' ? 'dumb' : 'bike') : s.icon;
-    if (s.k === 'wake' || s.k === 'bed' || s.k === 'tap') {
+    if (s.k === 'bath') {
+      vis = PHOTO_KEYS[vkey('bath')] ? '<video id="rtVideo" data-vkey="' + vkey('bath') + '" class="myvid" playsinline controls preload="metadata"></video>' :
+        '<div><div class="ring">' + icon('bath') + '</div><div class="goal">「保存」タブで、お風呂で流す動画を選べます</div></div>';
+      skip = true;
+      btn = '<button class="primary" data-rt="act">' + esc(s.btn) + '</button>';
+    } else if (s.k === 'wake' || s.k === 'bed' || s.k === 'tap') {
       vis = '<div class="ring">' + icon(ic) + '</div>'; btn = '<button class="primary" data-rt="act">' + esc(s.btn) + '</button>';
       if (s.k !== 'tap') skip = false;
     } else if (s.k === 'timer') {
@@ -601,8 +667,16 @@ function viewRoutine() {
         '<div class="adj"><button data-stepd="-500" aria-label="500歩減らす">−500</button><button data-stepd="500" aria-label="500歩増やす">＋500</button></div>' +
         '<div class="chips c4">' + CONFIG.stepsQuick.map(function (n) { return '<button data-stepsv="' + n + '" aria-pressed="' + (sd === n) + '">' + n.toLocaleString('ja-JP') + '</button>'; }).join('') + '</div></div>';
       btn = '<button class="primary" data-rt="steps"' + (sd === null ? ' disabled style="opacity:.4"' : '') + '>記録して次へ</button>';
+    } else if (s.k === 'video') {
+      if (PHOTO_KEYS[vkey('morning')]) { vis = '<video id="rtVideo" data-vkey="' + vkey('morning') + '" class="myvid" playsinline controls preload="metadata"></video>'; btn = '<button class="primary" data-rt="next">見た・勉強へ</button>'; }
+      else {
+      var vu = todayVideo(date), id = videoId(vu), short = /shorts\//.test(vu);
+      vis = id ? '<div style="width:100%;display:flex;flex-direction:column;align-items:center"><div class="vid' + (short ? '' : ' wide') + '"><iframe src="https://www.youtube.com/embed/' + id + '?playsinline=1&rel=0&origin=' + encodeURIComponent(location.origin) + '" referrerpolicy="strict-origin-when-cross-origin" title="モチベ動画" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><a href="https://www.youtube.com/' + (short ? 'shorts/' : 'watch?v=') + id + '" target="_blank" rel="noopener" class="note" style="display:block;text-align:center;margin-top:10px;color:#a9c6ff">再生できないときはYouTubeで開く</a></div>' : '<div class="note">動画のリンクが読めませんでした</div>';
+      btn = '<button class="primary" data-rt="next">見た・勉強へ</button>';
+      }
     } else if (s.k === 'memo') {
-      vis = '<textarea id="rtMemo" rows="5" aria-label="今日の一言" placeholder="例：寝不足だったけど散歩はできた">' + esc(e.memoNight || '') + '</textarea>';
+      var rf = e.reflect || {};
+      vis = (rf.today ? '<div class="rp" style="margin-bottom:12px"><div class="rlbl">今朝決めた「今日の1つ」</div>' + esc(rf.today) + '</div>' : '') + '<textarea id="rtMemo" rows="5" aria-label="今日の一言" placeholder="例：寝不足だったけど散歩はできた">' + esc(e.memoNight || '') + '</textarea>';
       btn = '<button class="primary" data-rt="next">記録して次へ</button>';
     }
     card = '<section class="card rt"><div class="rt-top"><span class="mono">Step ' + (i + 1) + ' / ' + st.length + '</span>' + (i > 0 || running ? '<button class="rt-back" data-rt="back">' + (running ? 'やめる' : '← 戻る') + '</button>' : '') + '</div>' + prog +
@@ -611,7 +685,7 @@ function viewRoutine() {
   }
   return practice + tabs + card + recordCard(date, notStarted() ? PRACTICE : entry(date), true);
 }
-function rtAdvance(e, key) { UI.stepsDraft = null; e.rt[key] = rtIdx(e, key) + 1; e.rt.run = null; rtSave(); render(); }
+function rtAdvance(e, key) { UI.stepsDraft = null; e.rt[key] = rtIdx(e, key) + 1; e.rt.run = null; rtSave(); render(); if (typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, 0); }
 function rtAction(kind, arg) {
   var date = routineDate(), e = rtEntry(), key = currentKey(e, date), st = stepsFor(key, date), i = rtIdx(e, key), s = st[i];
   if (kind === 'back') {
@@ -621,12 +695,13 @@ function rtAction(kind, arg) {
   }
   if (!s) return;
   if (kind === 'skip') { if (s.k === 'timer') e.values[s.habit] = '0'; rtAdvance(e, key); return; }
+  if (kind === 'next' && s.k.indexOf('r_') === 0 && !reflectReady(s, e)) return;
   if (kind === 'next') { if (s.k === 'memo') { var m = $('rtMemo'); e.memoNight = m ? m.value : ''; } rtAdvance(e, key); return; }
   if (kind === 'opt') { e.values[s.habit] = arg; rtAdvance(e, key); return; }
   if (kind === 'steps') { if (UI.stepsDraft === null) return; e.steps = String(UI.stepsDraft); rtAdvance(e, key); return; }
   // act
   if (s.k === 'wake' || s.k === 'bed') { e.values[s.k] = hhmm(new Date()); rtAdvance(e, key); return; }
-  if (s.k === 'tap') { rtAdvance(e, key); return; }
+  if (s.k === 'tap' || s.k === 'bath') { rtAdvance(e, key); return; }
   if (s.k === 'timer') {
     if (!e.rt.run) { e.rt.run = Date.now(); rtSave(); render(); return; }
     var mn = Math.min(180, Math.max(1, Math.round((Date.now() - e.rt.run) / 60000)));
@@ -652,6 +727,9 @@ function recordCard(date, e, compact) {
   var extra = '<div class="rec"><span>睡眠（前の夜→朝）</span><b class="' + (sl === null ? 'e' : '') + '">' + (sl === null ? '—' : fmtDur(sl)) + '</b></div>' +
     '<div class="rec"><span>歩数</span><b class="' + (e && hasVal(e.steps) ? '' : 'e') + '">' + (e && hasVal(e.steps) ? fmtSteps(e.steps) : '—') + '</b></div>';
   var memo = e ? (e.memoNight !== undefined ? e.memoNight : (e.memo || e.memoMorning || '')) : '';
+  var rf = (e && e.reflect) || {};
+  if (rf.today) extra += '<div class="rec"><span>今日の1つ</span><b style="font-family:inherit;text-align:right;max-width:65%">' + esc(rf.today) + '</b></div>';
+  if (rf.obstacle) extra += '<div class="rec"><span>壁と対策</span><b style="font-family:inherit;text-align:right;max-width:65%">もし' + esc(rf.obstacle) + 'なら、' + esc(rf.plan || '') + '</b></div>';
   var photos = '<div class="shots" style="margin-top:12px">' + CONFIG.photos.map(function (p) { return '<div class="shot">' + thumbHTML(date, p.id) + '<div class="note" style="text-align:center">' + esc(p.label) + '</div></div>'; }).join('') + '</div>';
   var sym = j.sym === '…' ? '記録中' : (j.sym ? '今日は ' + j.sym : 'まだ記録なし');
   return '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span class="mono">' + (compact ? 'Today' : 'Record') + '</span><span class="mono">' + esc(sym) + '</span></div>' + rows + extra +
@@ -671,7 +749,7 @@ function viewPhoto() {
   var t = clampTrack(todayStr());
   var today = notStarted() ? startNote() : '<section class="card"><h2>' + jpDate(t) + 'の3枚</h2><div class="shots">' + CONFIG.photos.map(function (p) {
     return '<div class="shot">' + thumbHTML(t, p.id) + '<div style="font-size:13px;font-weight:600;text-align:center">' + esc(p.label) + '</div></div>';
-  }).join('') + '</div><div class="note" style="margin-top:10px">撮影は朝のルーティンで行います。写真はこのスマホのアプリの中だけに保存され、写真アプリには入りません。</div></section>';
+  }).join('') + '</div><div class="note" style="margin-top:10px">撮影は夜のルーティン（歯みがきの後）で行います。写真はこのスマホのアプリの中だけに保存され、写真アプリには入りません。</div></section>';
   var k = UI.cmp;
   var seg = '<div class="seg" style="margin-bottom:8px">' + CONFIG.photos.map(function (p) { return '<button data-cmp="' + p.id + '" aria-pressed="' + (UI.cmp === p.id) + '">' + esc(p.label) + '</button>'; }).join('') + '</div>';
   var seg2 = '<div class="seg">' + [['d7', '日ごと'], ['w6', '週ごと'], ['m6', '月ごと'], ['h6', '半年ごと']].map(function (x) { return '<button data-span="' + x[0] + '" aria-pressed="' + (UI.span === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
@@ -722,6 +800,106 @@ function viewWeek() {
       '<label class="field" style="margin-bottom:10px">来週の工夫<input type="text" data-week="' + w.from + '" data-k="idea" value="' + esc(rw.idea) + '" placeholder="例：22時にスマホを充電器に置く"></label>' +
       '<label class="field">案件メモ（3行・職務経歴書の材料）<textarea rows="3" data-week="' + w.from + '" data-k="work" placeholder="例：合算判断の会議で、生産部門が原価＋物流費で判断した">' + esc(rw.work) + '</textarea></label></section>';
   }).join('');
+}
+
+/* ===================== 内省（運動→内省→学習） ===================== */
+function emph(s) { return esc(s).replace(/【(.*?)】/g, '<em>$1</em>').replace(/\n/g, '<br>'); }
+function mic() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>'; }
+function rung(label, text, now, extra, last) { return '<div class="rung' + (now ? ' now' : '') + '"><div class="dt"><i></i>' + (last ? '' : '<u></u>') + '</div><div class="tx"><div class="mono">' + esc(label) + '</div><div class="l">' + esc(text) + '</div>' + (extra || '') + '</div></div>'; }
+function studyNow(date) {
+  var ph = bokiPhase(date); if (ph && habitFor('boki', date)) return '簿記：' + ph.label;
+  if (habitFor('en', date)) return '英語：単語・AIと話す';
+  return '';
+}
+var REFLECT = {
+  r_win: { t: '昨日の前進を見る', s: '小さくても、進んだことを先に確かめる。', btn: '見た',
+    why: '<b>進捗の法則</b>：やる気が一番上がるのは、意味のあることが少しでも前に進んだと感じたとき（Amabile & Kramer, 2011）。' },
+  r_ideal: { t: '1000日後の自分', s: '声に出して、ゆっくり読み上げる。', btn: '読み上げた',
+    why: '<b>音読</b>は黙読より記憶に残る（MacLeod ほか, 2010）。<b>最良の自分</b>を思い描くと目標への意識が高まる（King, 2001）。思い描くだけで終わらせず、このあと現実と壁に進む。' },
+  r_ladder: { t: '今いる場所', s: '1000日後から、今日まで降りてくる。', btn: '読み上げた',
+    why: '<b>目標の階層</b>：遠い目標を中くらいの目標と今日の行動につなぐと、今日の行動に意味を感じやすい（Carver & Scheier／Bandura & Schunk, 1981）。' },
+  r_today: { t: '今日やる1つ', s: '今日これができたら「前に進んだ」と言えることを1つ。', btn: '決めた',
+    why: '<b>具体的な目標</b>は「がんばる」より成果が上がる（Locke & Latham, 2002）。<b>自分で選ぶ</b>と納得感が生まれ、続きやすい（自己決定理論）。' },
+  r_woop: { t: 'じゃまになりそうなこと', s: '今日の1つを止めそうなことを、先に1つだけ選ぶ。', btn: '決めた',
+    why: '<b>WOOP</b>：理想のすぐ後に現実の壁を考えると実行が増える。理想を思い描くだけだと、かえって行動が減ることがある（Oettingen, 2014）。' },
+  r_say: { t: '今日の宣言', s: '最後に、全部をつなげて声に出す。', btn: '宣言した',
+    why: '<b>if-thenプランニング</b>：「もし〜なら、〜する」と前もって決めると実行率がはっきり上がる（Gollwitzer & Sheeran, 2006）。' }
+};
+function reflectReady(s, e) {
+  var rf = e.reflect || {};
+  if (s.k === 'r_today') return !!(rf.today && rf.today.trim());
+  if (s.k === 'r_woop') return !!(rf.obstacle && rf.plan && rf.plan.trim());
+  return true;
+}
+function reflectCard(s, date, e, st, i) {
+  var R = REFLECT[s.k], C = CONFIG.reflect, rf = e.reflect || {}, body = '';
+  if (s.k === 'r_win') {
+    var y = addDays(date, -1);
+    if (y < CONFIG.trackStart || notStarted()) body = '<div class="rp rread">今日が<em>Day ' + dayNumber(date) + '</em>。<br>ここから始まる。</div>';
+    else {
+      var ye = entry(y), yv = (ye && ye.values) || {}, sk = streaks(y);
+      body = '<div class="rp"><div class="mono" style="margin-bottom:4px">Yesterday</div>' + activeHabits(y).filter(function (h) { return h.judge !== false; }).map(function (h) {
+        var t = valueText(h, yv[h.id]);
+        return '<div class="rec"><span>' + esc(h.label) + '</span><b class="' + (t ? '' : 'e') + '">' + (t ? esc(t) : '—') + '</b>' + badge(judgeHabit(h, yv[h.id])) + '</div>';
+      }).join('') + '<div class="rec"><span>今の継続</span><b>' + sk.cur + '日</b></div></div>' +
+        (ye && ye.memoNight ? '<div class="rp" style="font-size:14px"><span style="color:var(--muted)">昨日の一言：</span>' + esc(ye.memoNight) + '</div>' : '');
+    }
+  } else if (s.k === 'r_ideal') {
+    body = '<div class="rspeak">' + mic() + '声に出して読む</div><div class="rp rread">' + emph(C.ideal) + '</div>' +
+      '<div class="rp" style="font-size:14px"><div class="rlbl">なぜ、そうなりたいのか</div>' + emph(C.why) + '</div>';
+  } else if (s.k === 'r_ladder') {
+    var m = currentMilestone(date), ms = notStarted() ? null : milestoneStats(m, date), yg = (C.yearGoals || []).filter(function (g) { return date >= g.from && date <= g.to; })[0], sn = studyNow(date);
+    var bar = ms ? '<div class="bar" style="margin-top:8px;height:6px"><div style="height:6px;width:' + Math.min(100, Math.round(ms.pass / ms.target * 100)) + '%"></div></div><div class="note" style="margin-top:6px">○以上 ' + ms.pass + '日 ／ 目標 ' + ms.target + '日・' + esc(ms.outlook) + '</div>' : '';
+    body = '<div class="rspeak">' + mic() + '上から順に読む</div><div class="rp">' +
+      rung('Day 1000 · ' + CONFIG.goalDate.slice(0, 7).replace('-', '.'), C.goal, false) +
+      (yg ? rung(yg.from.slice(0, 4) + '年', yg.label, false) : '') +
+      rung('今の3か月 · ' + md(m.from) + '〜' + md(m.to), m.label, true, bar, !sn) +
+      (sn ? rung('今の範囲', sn, false, '', true) : '') + '</div>';
+  } else if (s.k === 'r_today') {
+    var ideas = [], ti = C.todayIdeas || {};
+    ['boki', 'en'].forEach(function (id) { if (habitFor(id, date) && ti[id]) ideas = ideas.concat(ti[id]); });
+    ideas = ideas.concat(ti.common || []);
+    body = '<div class="rlbl">候補（タップで入る・書き換えてもOK）</div><div class="rchips">' + ideas.map(function (x) { return '<button class="rchip" data-rtoday="' + esc(x) + '" aria-pressed="' + (rf.today === x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<textarea id="rToday" rows="3" aria-label="今日やる1つ" placeholder="例：簿記の練習問題を3問解く">' + esc(rf.today || '') + '</textarea>';
+  } else if (s.k === 'r_woop') {
+    body = '<div class="rchips">' + C.obstacles.map(function (o) { return '<button class="rchip" data-rob="' + esc(o[0]) + '" aria-pressed="' + (rf.obstacle === o[0]) + '">' + esc(o[0]) + '</button>'; }).join('') + '</div>' +
+      '<div class="rp" style="font-size:16px"><span style="color:var(--muted)">もし</span> <b>' + esc(rf.obstacle || '＿＿＿') + '</b> <span style="color:var(--muted)">なら、</span></div>' +
+      '<textarea id="rPlan" rows="2" aria-label="そうなったらどうするか" placeholder="例：○の1ページだけやる">' + esc(rf.plan || '') + '</textarea>';
+  } else if (s.k === 'r_say') {
+    var mm = currentMilestone(date);
+    body = '<div class="rspeak">' + mic() + '声に出して宣言する</div><div class="rp rread">1000日後、私は<em>' + esc(C.sayGoal) + '</em>。<br>今は、<em>' + esc(mm.label) + '</em>。' +
+      (rf.today ? '<br>今日は、<em>' + esc(rf.today) + '</em>。' : '') + (rf.obstacle ? '<br>もし' + esc(rf.obstacle) + 'なら、<em>' + esc(rf.plan || '') + '</em>。' : '') + '</div>';
+  }
+  var prog = '<div class="rt-prog">' + st.map(function (_, j) { return '<i class="' + (j < i ? 'd' : (j === i ? 'n' : '')) + '"></i>'; }).join('') + '</div>';
+  return '<section class="card rt"><div class="rt-top"><span class="mono">Step ' + (i + 1) + ' / ' + st.length + ' · Reflect</span><button class="rt-back" data-rt="back">← 戻る</button></div>' + prog +
+    '<h1>' + esc(R.t) + '</h1><p class="s">' + esc(R.s) + '</p><div class="rbody">' + body + '</div>' +
+    '<button class="primary" data-rt="next" id="rNext"' + (reflectReady(s, e) ? '' : ' disabled style="opacity:.35"') + '>' + R.btn + '</button>' +
+    '<button class="rt-skip" data-rt="skip">今日はスキップ</button><div class="rwhy">' + R.why + '</div></section>';
+}
+function reflectSet(k, val) {
+  var e = rtEntry(); e.reflect = e.reflect || {}; e.reflect[k] = val; rtSave();
+}
+
+function videoId(url) { var m = String(url || '').match(/(?:shorts\/|youtu\.be\/|[?&]v=|embed\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : ''; }
+function todayVideo(date) { var vs = CONFIG.videos || []; if (!vs.length) return ''; var n = Math.max(0, diffDays(CONFIG.trackStart, date)); return vs[n % vs.length]; }
+
+var VSLOTS = { morning: { key: 'video|main', label: '朝の動画', desc: '内省のあとに流す動画です。YouTubeのリンクより優先して流れます。' }, bath: { key: 'video|bath', label: 'お風呂の動画', desc: '夜のルーティンの最初、お風呂のときに流す動画です。' } };
+function vkey(slot) { return VSLOTS[slot].key; }
+function putVideo(slot, file) {
+  var k = vkey(slot);
+  return idb('readwrite', function (st) { return st.put({ kind: 'video', name: file.name, blob: file, ts: Date.now() }, k); }).then(function () {
+    PHOTO_KEYS[k] = true; if (PHOTO_URLS[k]) { URL.revokeObjectURL(PHOTO_URLS[k]); delete PHOTO_URLS[k]; }
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  });
+}
+function hydrateVideo() { var el = $('rtVideo'); if (el) photoURL(el.getAttribute('data-vkey')).then(function (u) { if (u) el.src = u; }).catch(function () {}); }
+function videoCard(slot) {
+  var V = VSLOTS[slot], has = PHOTO_KEYS[V.key];
+  var now = has ? '自分の動画' : (slot === 'morning' && CONFIG.videos && CONFIG.videos.length ? 'YouTube' : 'なし');
+  return '<section class="card"><h2>' + V.label + '</h2><p style="margin:0 0 10px;font-size:13px;line-height:1.7;color:var(--muted)">' + V.desc + '動画はこのスマホのアプリの中だけに保存されます。</p>' +
+    '<div class="kv"><span>今の動画</span><b style="font-family:inherit">' + now + '</b></div>' +
+    '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><button class="primary" data-vpick="' + slot + '">' + (has ? '動画を選び直す' : '動画を選ぶ') + '</button>' + (has ? '<button class="secondary" data-vdel="' + slot + '">自分の動画を外す</button>' : '') + '</div>' +
+    '<input type="file" id="videoFile_' + slot + '" data-vfile="' + slot + '" accept="video/*" class="hidden"></section>';
 }
 function baselineDate(kind) {
   if (PHOTO_KEYS[photoKey(CONFIG.photoStart, kind)]) return CONFIG.photoStart;
@@ -798,7 +976,7 @@ function viewStats() {
 
 /* ===================== 画面：保存 ===================== */
 function viewBackup() {
-  var n = Object.keys(PHOTO_KEYS).length, ym = todayStr().slice(0, 7);
+  var n = Object.keys(PHOTO_KEYS).filter(function (k) { return k.indexOf('video|') !== 0; }).length, ym = todayStr().slice(0, 7);
   return '' +
     '<section class="card"><h2>データの保存場所</h2><p style="margin:0 0 8px;font-size:13px;line-height:1.7">記録も写真も、このスマホのブラウザの中だけに保存され、どこにも送られません。iPhoneでは、しばらく開かないと消えることがあるので、必ず<b>ホーム画面に追加</b>して使い、月に1回は書き出してください。</p>' +
       '<div class="note">記録の最後のバックアップ：' + (DATA.lastBackup ? esc(DATA.lastBackup) : 'まだありません') + '</div><div class="note">写真の最後のバックアップ：' + (DATA.lastPhotoBackup ? esc(DATA.lastPhotoBackup) : 'まだありません') + '</div><div class="note" id="usage">保存している写真：' + n + '枚</div></section>' +
@@ -807,6 +985,7 @@ function viewBackup() {
     '<section class="card"><h2>写真</h2><label class="field" style="font-size:13px;margin-bottom:8px">書き出す月<input type="month" id="photoMonth" value="' + ym + '"></label>' +
       '<div style="display:flex;flex-direction:column;gap:8px"><button class="primary" id="photoExport">この月の写真を書き出す</button><button class="secondary" id="photoImportBtn">写真をファイルから戻す</button></div><input type="file" id="photoImport" accept="image/jpeg" multiple class="hidden">' +
       '<div class="note" style="margin-top:8px">書き出すと共有メニューが開きます。「ファイルに保存」やGoogle Driveを選んでください。ファイル名（例：2027-01-05_front.jpg）のまま戻せます。</div></section>' +
+    videoCard('morning') + videoCard('bath') +
     '<section class="card"><h2>設定</h2>' +
       '<div class="kv"><span>Day1</span><b>' + CONFIG.planStart.replace(/-/g, '/') + '</b></div>' +
       '<div class="kv"><span>1000日後</span><b>' + CONFIG.goalDate.replace(/-/g, '/') + '</b></div>' +
@@ -931,8 +1110,8 @@ function render() {
   if (UI.rkDate !== d) { UI.rk = null; UI.rkDate = d; }
   renderTabs(); renderHeader();
   $('view').innerHTML = { today: viewRoutine, day: viewDay, photo: viewPhoto, list: viewList, week: viewWeek, stats: viewStats, backup: viewBackup }[UI.tab]();
-  hydratePhotos(); tick();
-  if (UI.tab === 'backup' && navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { var u = $('usage'); if (u && e.usage) u.textContent = '保存している写真：' + Object.keys(PHOTO_KEYS).length + '枚（使用量 約' + (e.usage / 1048576).toFixed(0) + 'MB）'; });
+  hydratePhotos(); hydrateVideo(); tick();
+  if (UI.tab === 'backup' && navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { var u = $('usage'); if (u && e.usage) u.textContent = '保存している写真：' + Object.keys(PHOTO_KEYS).filter(function (k) { return k.indexOf('video|') !== 0; }).length + '枚（使用量 約' + (e.usage / 1048576).toFixed(0) + 'MB）'; });
 }
 function tick() {
   var el = $('rtTimer'); if (!el) return;
@@ -957,6 +1136,8 @@ function init() {
       if (a === 'practiceReset') { PRACTICE = { values: {}, rt: {} }; UI.rk = null; render(); return; }
       rtAction(a); return;
     }
+    var rtd = t.closest('[data-rtoday]'); if (rtd) { reflectSet('today', rtd.getAttribute('data-rtoday')); render(); return; }
+    var rob = t.closest('[data-rob]'); if (rob) { var ob = rob.getAttribute('data-rob'), re = rtEntry(); reflectSet('obstacle', ob); if (!(re.reflect.plan || '').trim()) reflectSet('plan', (CONFIG.reflect.obstacles.filter(function (o) { return o[0] === ob; })[0] || [])[1] || ''); render(); return; }
     var op = t.closest('[data-opt]'); if (op) { rtAction('opt', op.getAttribute('data-opt')); return; }
     var sv = t.closest('[data-stepsv]'); if (sv) { UI.stepsDraft = Number(sv.getAttribute('data-stepsv')); render(); return; }
     var sdl = t.closest('[data-stepd]'); if (sdl) { var base = UI.stepsDraft === null ? 10000 : UI.stepsDraft; UI.stepsDraft = Math.max(0, base + Number(sdl.getAttribute('data-stepd'))); render(); return; }
@@ -972,15 +1153,23 @@ function init() {
     if (t.closest('#importCancel')) { pendingImport = null; $('importConfirm').classList.add('hidden'); return; }
     if (t.closest('#importOk')) { if (pendingImport) { DATA = pendingImport; pendingImport = null; save(); toast('復元しました'); render(); } return; }
     if (t.closest('#photoExport')) { var mv = $('photoMonth').value; if (mv) exportPhotos(mv); return; }
+    var vp = t.closest('[data-vpick]'); if (vp) { $('videoFile_' + vp.getAttribute('data-vpick')).click(); return; }
+    var vd = t.closest('[data-vdel]'); if (vd) { deletePhoto(vkey(vd.getAttribute('data-vdel'))).then(function () { toast('外しました'); render(); }); return; }
     if (t.closest('#photoImportBtn')) { $('photoImport').click(); return; }
   });
   view.addEventListener('input', function (ev) {
     var t = ev.target;
     if (t.id === 'rtMemo') { var e = rtEntry(); e.memoNight = t.value; rtSave(); }
+    if (t.id === 'rToday' || t.id === 'rPlan') {
+      reflectSet(t.id === 'rToday' ? 'today' : 'plan', t.value);
+      var e2 = rtEntry(), nb = $('rNext'), ok = t.id === 'rToday' ? !!t.value.trim() : !!(e2.reflect.obstacle && t.value.trim());
+      if (nb) { nb.disabled = !ok; nb.style.opacity = ok ? '' : '.35'; }
+    }
   });
   view.addEventListener('change', function (ev) {
     var t = ev.target;
     if (t.matches('[data-week]')) { var k = t.getAttribute('data-week'); DATA.weeks[k] = DATA.weeks[k] || {}; DATA.weeks[k][t.getAttribute('data-k')] = t.value; save(); return; }
+    if (t.hasAttribute('data-vfile') && t.files && t.files[0]) { var vf = t.files[0], vs = t.getAttribute('data-vfile'); t.value = ''; toast('保存しています…'); putVideo(vs, vf).then(function () { toast('動画を保存しました'); render(); }).catch(function () { toast('保存できませんでした（容量が大きすぎるかもしれません）'); }); return; }
     if (t.id === 'photoImport' && t.files && t.files.length) { importPhotos(t.files); t.value = ''; return; }
     if (t.id === 'importFile' && t.files && t.files[0]) {
       var r = new FileReader();
