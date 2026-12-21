@@ -394,7 +394,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.12';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.13';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -1663,8 +1663,8 @@ function fitShell() {
   if (navigator.standalone && window.screen) {
     var land = window.matchMedia && matchMedia('(orientation: landscape)').matches;
     var full = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-    var hidden = Math.max(0, full - h);            // 描かれない高さ
-    pad = Math.max(0, safeInsets().bottom - hidden); // ホームバーぶんの余白のうち、まだ描かれる部分だけ残す
+    h = Math.max(h, full);
+    pad = safeInsets().bottom + 26;                 // ホームバーの上に、さらに少し余白をとってタブを持ち上げる
   }
   sh.style.height = h + 'px';
   if (nav) nav.style.paddingBottom = pad === null ? '' : pad + 'px';
