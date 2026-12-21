@@ -208,6 +208,7 @@ var CONFIG = {
   trackStart: '2027-01-01',     // 記録の開始日
   trackEnd: '2029-09-27',       // 記録の終了日（1000日目まで）
   dayChangeHour: 4,             // 朝4時までは前の日の夜として扱う
+  sleepLatency: 30,             // 「寝る」を押してから寝つくまで（分）。睡眠時間はこの分を引いて出す
   // type: wake=起床時刻 / bed=就寝時刻 / minutes=分数 / choice=◎○×を選ぶ　judge:false＝記録のみ（判定に入れない）
   habits: [
     { id: 'wake',  label: '起床',   type: 'wake', great: '06:00', ok: '07:00', hint: '1月は記録のみ', judge: false, from: '2027-01-01', to: '2027-01-31' },
@@ -221,8 +222,8 @@ var CONFIG = {
     { id: 'en',    label: '英語',   type: 'minutes', great: 25, ok: 5, unit: '分', study: true, from: '2027-10-01' },
     { id: 'lunch', label: '昼食',   type: 'choice', options: [['◎', '自炊'], ['○', '低カロリーのコンビニ'], ['×', 'その他']], judge: false, from: '2027-01-01', to: '2027-01-31' },
     { id: 'lunch', label: '昼食',   type: 'choice', options: [['◎', '自炊'], ['○', '低カロリーのコンビニ'], ['×', 'その他']], from: '2027-02-01' },
-    { id: 'bed',   label: '就寝',   type: 'bed', great: '22:30', ok: '23:00', judge: false, from: '2027-01-01', to: '2027-01-31' },
-    { id: 'bed',   label: '就寝',   type: 'bed', great: '22:30', ok: '23:00', from: '2027-02-01' }
+    { id: 'bed',   label: '布団に入る',   type: 'bed', great: '22:30', ok: '23:00', judge: false, from: '2027-01-01', to: '2027-01-31' },
+    { id: 'bed',   label: '布団に入る',   type: 'bed', great: '22:30', ok: '23:00', from: '2027-02-01' }
   ],
   // ルーティンの流れ。k: wake/bed=時刻を記録 tap=タップだけ photo=写真 timer=時間を測る choice=選ぶ steps=歩数 memo=一言
   // {ex}=今日の運動（月水金は筋トレ）{boki}=簿記の今の範囲 {great}{ok}=その習慣の◎○の分数
@@ -262,7 +263,7 @@ var CONFIG = {
       { k: 'photo', photo: 'hairline' },
       { k: 'photo', photo: 'crown' },
       { k: 'tap',   icon: 'pill',  t: '薬を飲みましょう', s: '寝る前の薬を、水と一緒に', btn: '飲んだ' },
-      { k: 'bed',   icon: 'moon',  t: 'おやすみなさい', s: 'タップすると就寝時刻を記録します', btn: '寝る' }
+      { k: 'bed',   icon: 'moon',  t: 'おやすみなさい', s: '布団に入る時刻を記録します。スマホは手の届かない所へ', btn: '布団に入る' }
     ] }
   },
   // モチベ動画：YouTubeのリンクを並べる（ショートもOK）。1日1本、順番に流れる
@@ -309,7 +310,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-21.1';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-21.2';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -365,7 +366,7 @@ function sleepMins(date) {
   var e = entry(date), p = entry(addDays(date, -1));
   var w = e && e.values ? mins(e.values.wake) : null, b = p && p.values ? bedMins(p.values.bed) : null;
   if (w === null || b === null) return null;
-  var s = w + 1440 - b;
+  var s = w + 1440 - b - (CONFIG.sleepLatency || 0);   // 布団に入ってから寝つくまでの分を引く
   return (s >= 180 && s <= 900) ? s : null;
 }
 
@@ -728,7 +729,7 @@ function recordCard(date, e, compact) {
     return '<div class="rec"><span>' + esc(h.label) + '</span><b class="' + (t ? '' : 'e') + '">' + (t ? esc(t) : '—') + '</b>' + (h.judge === false ? '<span class="tag">記録のみ</span>' : badge(judgeHabit(h, v[h.id]))) + '</div>';
   }).join('');
   var sl = notStarted() ? null : sleepMins(date);
-  var extra = '<div class="rec"><span>睡眠（前の夜→朝）</span><b class="' + (sl === null ? 'e' : '') + '">' + (sl === null ? '—' : fmtDur(sl)) + '</b></div>' +
+  var extra = '<div class="rec"><span>睡眠（寝つき' + (CONFIG.sleepLatency || 0) + '分を引いた推定）</span><b class="' + (sl === null ? 'e' : '') + '">' + (sl === null ? '—' : fmtDur(sl)) + '</b></div>' +
     '<div class="rec"><span>歩数</span><b class="' + (e && hasVal(e.steps) ? '' : 'e') + '">' + (e && hasVal(e.steps) ? fmtSteps(e.steps) : '—') + '</b></div>';
   var memo = e ? (e.memoNight !== undefined ? e.memoNight : (e.memo || e.memoMorning || '')) : '';
   var rf = (e && e.reflect) || {};
