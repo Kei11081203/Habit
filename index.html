@@ -387,7 +387,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.5';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.6';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -1641,6 +1641,17 @@ function exportMonths(months) {
 function monthJp(m) { return Number(m.slice(5)) + '月'; }
 
 /* ===================== 描画と操作 ===================== */
+// iPhoneのホーム画面アプリでは、画面の高さが実寸より短く報告されることがあり、下に隙間ができる。
+// ホーム画面から開いたときは、画面の実寸に合わせて枠の高さを決める
+function fitShell() {
+  var sh = $('shell'); if (!sh) return;
+  var h = window.innerHeight;
+  if (navigator.standalone && window.screen) {
+    var land = window.matchMedia && matchMedia('(orientation: landscape)').matches;
+    h = Math.max(h, land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height));
+  }
+  sh.style.height = h + 'px';
+}
 function toTop() { var sc = $('scroller'); if (sc) sc.scrollTop = 0; }
 function topBanners() {
   if (UI.tab !== 'today' || notStarted()) return '';
@@ -1683,7 +1694,8 @@ function init() {
   setTimeout(function () { checkUpdate(false); }, 1500);
   $('tabs').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-tab]'); if (!b) return; UI.tab = b.getAttribute('data-tab'); UI.fuel = false; render(); toTop(); });
   if (gasOnline() && !notStarted()) bodyFetch().then(function () { if (UI.tab === 'today' || UI.tab === 'progress') render(); }).catch(function () {});
-  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (UI.tab === 'progress') drawWeightChart(); }, 150); });
+  fitShell(); window.addEventListener('orientationchange', function () { setTimeout(fitShell, 300); });
+  var rz; window.addEventListener('resize', function () { fitShell(); clearTimeout(rz); rz = setTimeout(function () { if (UI.tab === 'progress') drawWeightChart(); }, 150); });
   var view = $('view');
   view.addEventListener('click', function (ev) {
     var t = ev.target;
