@@ -397,7 +397,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.22';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.25';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -1144,7 +1144,7 @@ function viewProgress() {
       '<div class="bar" role="img" aria-label="目標' + ms.target + '日のうち' + ms.pass + '日達成" style="margin:8px 0"><div style="width:' + pct + '%"></div></div><div style="font-size:13px;font-weight:600;color:' + (ms.need > ms.open && ms.pass < ms.target ? '#f2b45a' : 'var(--acc)') + '">見込み：' + ms.outlook + '（残り' + ms.open + '日）</div></section>' +
         (study ? '<section class="card"><h2>勉強時間</h2>' + study + '</section>' : '') +
     roadmapCard() + trendCard() +
-    '<section class="card"><h2>これからのマイルストーン</h2>' + CONFIG.milestones.map(function (x) { return '<div class="kv"><span>' + md(x.from) + '〜' + md(x.to) + '</span><b style="text-align:right;max-width:70%;font-family:inherit">' + esc(x.label) + '</b></div>'; }).join('') + '</section>';
+    '<section class="card"><h2>これからのマイルストーン</h2>' + CONFIG.milestones.map(function (x) { return '<div class="kv" style="justify-content:flex-start;align-items:flex-start;gap:14px"><span style="flex:none;width:88px">' + md(x.from) + '〜' + md(x.to) + '</span><b style="text-align:left;flex:1;font-family:inherit;line-height:1.6">' + esc(x.label) + '</b></div>'; }).join('') + '</section>';
 }
 
 /* ===================== 画面：VAULT ===================== */
@@ -1181,7 +1181,7 @@ function viewVault() {
       : '<button class="secondary small" id="restAdd" style="margin-top:10px">＋ おやすみ期間を追加</button>') +
     '<div class="note" style="margin-top:8px">おやすみの日は○×がつかず、MOMENTUMは止まったまま。Dayは進みます。開始前なら取り消せます。</div></section>';
   var app = '<section class="card"><h2>アプリの版</h2><div class="kv"><span>今の版</span><b>' + APP_VERSION + '</b></div><button class="secondary small" id="checkUpd" style="margin-top:10px">新しい版があるか確かめる</button>' +
-    '<div class="kv" style="margin-top:8px"><span>下のタブの高さ（0＝上 … 10＝下）</span><span style="display:flex;align-items:center;gap:8px"><button class="secondary small" style="width:40px;height:36px;padding:0" data-navstep="-1" aria-label="タブを上げる">−</button><b class="num" style="min-width:44px;text-align:center">' + navStep() + ' / 10</b><button class="secondary small" style="width:40px;height:36px;padding:0" data-navstep="1" aria-label="タブを下げる">＋</button></span></div>' +
+    '<div class="kv" style="margin-top:8px"><span>下のタブの高さ</span><span style="display:flex;align-items:center;gap:8px"><button class="secondary small" style="width:40px;height:36px;padding:0" data-navstep="-1" aria-label="タブを上げる">−</button><b class="num" style="min-width:44px;text-align:center">' + navStep() + ' / 10</b><button class="secondary small" style="width:40px;height:36px;padding:0" data-navstep="1" aria-label="タブを下げる">＋</button></span></div>' +
     '<div class="note">ホーム画面から開いたときだけ効きます。文字が消えたら1つ戻してください。</div></section>';
   var file = '<section class="card"><h2>記録のファイル（念のため）</h2><div style="display:flex;flex-direction:column;gap:8px"><button class="secondary small" id="export">記録をファイルに書き出す</button><button class="secondary small" id="importBtn">記録をファイルから復元する</button></div><input type="file" id="importFile" accept="application/json,.json" class="hidden">' +
     '<div id="importConfirm" class="hidden" style="margin-top:10px"><p style="margin:0 0 10px;font-size:14px">今の記録を、選んだファイルの内容で置き換えます。よろしいですか？（写真は変わりません）</p><div class="grid2"><button class="secondary small" id="importCancel">やめる</button><button class="primary small" id="importOk">置き換える</button></div></div></section>';
@@ -1517,7 +1517,7 @@ function roadmapCard() {
     rows += '<div class="kv" style="' + (st(k) === 'done' ? 'opacity:.5' : '') + '"><span style="' + (st(k) === 'cur' ? 'color:var(--acc)' : '') + '">' + esc(x.name) + (x.milestone ? ' <span class="tag">' + esc(x.milestone) + '</span>' : '') + '</span><b>' + x['体重'] + 'kg</b><span class="note">' + x.date.slice(5).replace('-', '/') + 'まで</span></div>';
   });
   return '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mono">Roadmap · 体重</span><span class="tag">' + pace() + '</span></div>' +
-    track + '<div class="note" style="font-size:11px;margin-top:2px">横にスクロールできます　● STEP　◆ PHASE（大きな節目）　単位 kg</div>' +
+    track + '<div class="note" style="font-size:11px;margin-top:2px">横にスクロールできます　● STEP　◆ PHASE　単位 kg</div>' +
     '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px"><div><div class="mono" style="color:var(--acc)">' + (i.allDone ? 'COMPLETE' : esc(i.stage.name) + ' <span style="color:var(--dim)">/ ' + P.stages.length + '</span>') + '</div>' +
       '<div style="font-size:22px;font-weight:600;margin-top:2px">' + (i.allDone ? 'FINAL 達成' : 'あと ' + fx(i.now - i.stage['体重'], 1) + '<small class="note"> kg で ' + i.stage['体重'] + 'kg</small>') + '</div></div>' +
       '<div class="note" style="text-align:right;line-height:1.6">期限 ' + i.stage.date.slice(0, 7).replace('-', '.') + '<br>' + (i.allDone ? '' : esc(i.phase.milestone || '') + ' ' + i.phase['体重'] + 'kgまで あと ' + fx(i.now - i.phase['体重'], 1)) + '</div></div>' +
