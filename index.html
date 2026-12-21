@@ -394,7 +394,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.11';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.12';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -1651,14 +1651,23 @@ function monthJp(m) { return Number(m.slice(5)) + '月'; }
 /* ===================== 描画と操作 ===================== */
 // iPhoneのホーム画面アプリでは、画面の高さが実寸より短く報告されることがあり、下に隙間ができる。
 // ホーム画面から開いたときは、画面の実寸に合わせて枠の高さを決める
+function safeInsets() {
+  var pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden';
+  document.body.appendChild(pr); var cs = getComputedStyle(pr), r = { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 }; pr.remove(); return r;
+}
+// iPhoneのホーム画面アプリでは、画面の下のほう（ホームバーのあたり）がアプリに描かれないことがある。
+// 描かれる範囲（innerHeight）の中にタブを収め、描かれない部分の高さだけ下の余白を減らす
 function fitShell() {
-  var sh = $('shell'); if (!sh) return;
-  var h = window.innerHeight;
+  var sh = $('shell'), nav = document.querySelector('nav.tabs'); if (!sh) return;
+  var h = window.innerHeight, pad = null;
   if (navigator.standalone && window.screen) {
     var land = window.matchMedia && matchMedia('(orientation: landscape)').matches;
-    h = Math.max(h, land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height));
+    var full = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    var hidden = Math.max(0, full - h);            // 描かれない高さ
+    pad = Math.max(0, safeInsets().bottom - hidden); // ホームバーぶんの余白のうち、まだ描かれる部分だけ残す
   }
   sh.style.height = h + 'px';
+  if (nav) nav.style.paddingBottom = pad === null ? '' : pad + 'px';
 }
 function toTop() { var sc = $('scroller'); if (sc) sc.scrollTop = 0; }
 function topBanners() {
