@@ -394,7 +394,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.16';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.17';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -1663,7 +1663,7 @@ function safeInsets() {
 }
 // iPhoneのホーム画面アプリでは、画面の下のほう（ホームバーのあたり）がアプリに描かれないことがある。
 // 描かれる範囲（innerHeight）の中にタブを収め、描かれない部分の高さだけ下の余白を減らす
-function navStep() { var v = Number(lsGet('hc.navstep')); return isNaN(v) || lsGet('hc.navstep') === null ? 1 : Math.max(0, Math.min(10, v)); }
+function navStep() { var v = Number(lsGet('hc.navstep')); return isNaN(v) || lsGet('hc.navstep') === null ? 5 : Math.max(0, Math.min(10, v)); }
 function fitShell() {
   var sh = $('shell'), nav = document.querySelector('nav.tabs'); if (!sh) return;
   var h = window.innerHeight, pad = null;
