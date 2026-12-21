@@ -202,6 +202,12 @@
   .setup .secondary { height: 44px; font-size: 14px; border-radius: 14px; }
   .dc-r { display: flex; justify-content: space-between; padding: 7px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
   .dc-r:last-child { border-bottom: 0; } .dc-r span { color: var(--muted); } .dc-r b { font-family: "Inter Tight", sans-serif; }
+  .rm-sum { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .rm-goal { display: flex; justify-content: space-between; align-items: flex-end; }
+  .rm-big { font-size: 30px; line-height: 1.1; margin-top: 4px; } .rm-big small, .rm-two small { font-size: 13px; color: var(--muted); font-weight: 400; }
+  .rm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .rm-two > div { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+  .rm-two b { display: block; font-size: 20px; margin-top: 2px; }
   .blue { color: var(--acc) !important; }
   .amber { color: #f2b45a !important; }
   .wbig { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
@@ -397,7 +403,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.25';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.26';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -1518,9 +1524,13 @@ function roadmapCard() {
   });
   return '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mono">Roadmap · 体重</span><span class="tag">' + pace() + '</span></div>' +
     track + '<div class="note" style="font-size:11px;margin-top:2px">横にスクロールできます　● STEP　◆ PHASE　単位 kg</div>' +
-    '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px"><div><div class="mono" style="color:var(--acc)">' + (i.allDone ? 'COMPLETE' : esc(i.stage.name) + ' <span style="color:var(--dim)">/ ' + P.stages.length + '</span>') + '</div>' +
-      '<div style="font-size:22px;font-weight:600;margin-top:2px">' + (i.allDone ? 'FINAL 達成' : 'あと ' + fx(i.now - i.stage['体重'], 1) + '<small class="note"> kg で ' + i.stage['体重'] + 'kg</small>') + '</div></div>' +
-      '<div class="note" style="text-align:right;line-height:1.6">期限 ' + i.stage.date.slice(0, 7).replace('-', '.') + '<br>' + (i.allDone ? '' : esc(i.phase.milestone || '') + ' ' + i.phase['体重'] + 'kgまで あと ' + fx(i.now - i.phase['体重'], 1)) + '</div></div>' +
+    (i.allDone ? '<div class="rm-sum"><div class="rm-goal"><div class="mono" style="color:var(--acc)">Complete</div><div class="rm-big">FINAL 達成</div></div></div>' :
+    '<div class="rm-sum">' +
+      '<div class="rm-goal"><div><div class="mono" style="color:var(--acc)">Next · ' + esc(i.stage.name) + ' / ' + P.stages.length + '</div><div class="rm-big num">' + i.stage['体重'] + '<small> kg</small></div></div><div class="note" style="text-align:right">' + Number(i.stage.date.slice(5, 7)) + '/' + Number(i.stage.date.slice(8)) + 'まで</div></div>' +
+      '<div class="rm-two">' +
+        '<div><div class="note">' + esc(i.stage.name) + 'まで</div><b class="num">あと ' + fx(i.now - i.stage['体重'], 1) + '<small> kg</small></b></div>' +
+        '<div><div class="note">' + esc(i.phase.milestone || 'FINAL') + '（' + i.phase['体重'] + 'kg）まで</div><b class="num">あと ' + fx(i.now - i.phase['体重'], 1) + '<small> kg</small></b></div>' +
+      '</div></div>') +
     rows + '<button class="secondary small" data-road style="margin-top:12px">' + (UI.roadOpen ? '閉じる' : 'すべてのSTEPを見る') + '</button></section>';
 }
 function trendCard() {
