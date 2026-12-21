@@ -394,7 +394,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.15';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.16';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -1162,7 +1162,9 @@ function viewVault() {
       '<div class="note" style="margin-top:8px">開始日は <b style="color:var(--ink)">' + md(minS) + '以降</b>（今日から1か月後）から選べます</div><button class="primary small" id="restSave" style="margin-top:10px">決める</button>'
       : '<button class="secondary small" id="restAdd" style="margin-top:10px">＋ おやすみ期間を追加</button>') +
     '<div class="note" style="margin-top:8px">おやすみの日は○×がつかず、MOMENTUMは止まったまま。Dayは進みます。開始前なら取り消せます。</div></section>';
-  var app = '<section class="card"><h2>アプリの版</h2><div class="kv"><span>今の版</span><b>' + APP_VERSION + '</b></div><button class="secondary small" id="checkUpd" style="margin-top:10px">新しい版があるか確かめる</button></section>';
+  var app = '<section class="card"><h2>アプリの版</h2><div class="kv"><span>今の版</span><b>' + APP_VERSION + '</b></div><button class="secondary small" id="checkUpd" style="margin-top:10px">新しい版があるか確かめる</button>' +
+    '<div class="kv" style="margin-top:8px"><span>下のタブの高さ（0＝上 … 10＝下）</span><span style="display:flex;align-items:center;gap:8px"><button class="secondary small" style="width:40px;height:36px;padding:0" data-navstep="-1" aria-label="タブを上げる">−</button><b class="num" style="min-width:44px;text-align:center">' + navStep() + ' / 10</b><button class="secondary small" style="width:40px;height:36px;padding:0" data-navstep="1" aria-label="タブを下げる">＋</button></span></div>' +
+    '<div class="note">ホーム画面から開いたときだけ効きます。文字が消えたら1つ戻してください。</div></section>';
   var file = '<section class="card"><h2>記録のファイル（念のため）</h2><div style="display:flex;flex-direction:column;gap:8px"><button class="secondary small" id="export">記録をファイルに書き出す</button><button class="secondary small" id="importBtn">記録をファイルから復元する</button></div><input type="file" id="importFile" accept="application/json,.json" class="hidden">' +
     '<div id="importConfirm" class="hidden" style="margin-top:10px"><p style="margin:0 0 10px;font-size:14px">今の記録を、選んだファイルの内容で置き換えます。よろしいですか？（写真は変わりません）</p><div class="grid2"><button class="secondary small" id="importCancel">やめる</button><button class="primary small" id="importOk">置き換える</button></div></div></section>';
   var setupHead = '<div class="setup-head"><span class="mono">Setup</span><span class="note">最初の1回だけ。ふだんは触らなくてOK</span></div>';
@@ -1661,6 +1663,7 @@ function safeInsets() {
 }
 // iPhoneのホーム画面アプリでは、画面の下のほう（ホームバーのあたり）がアプリに描かれないことがある。
 // 描かれる範囲（innerHeight）の中にタブを収め、描かれない部分の高さだけ下の余白を減らす
+function navStep() { var v = Number(lsGet('hc.navstep')); return isNaN(v) || lsGet('hc.navstep') === null ? 1 : Math.max(0, Math.min(10, v)); }
 function fitShell() {
   var sh = $('shell'), nav = document.querySelector('nav.tabs'); if (!sh) return;
   var h = window.innerHeight, pad = null;
@@ -1668,7 +1671,7 @@ function fitShell() {
     var land = window.matchMedia && matchMedia('(orientation: landscape)').matches;
     var full = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
     h = Math.max(h, full);
-    pad = safeInsets().bottom + 26;                 // ホームバーの上に、さらに少し余白をとってタブを持ち上げる
+    pad = safeInsets().bottom + 26 * (10 - navStep()) / 10;   // 0＝26pt持ち上げる（文字が出た位置）… 10＝持ち上げない（文字が消えた位置）
   }
   sh.style.height = h + 'px';
   if (nav) nav.style.paddingBottom = pad === null ? '' : pad + 'px';
@@ -1743,6 +1746,7 @@ function init() {
       gasApi('data', {}, { url: u, token: k }).then(function (d) { lsSet(GAS_URL_KEY, u); lsSet(GAS_TOKEN_KEY, k); applyBody(d); toast('つながりました'); render(); }, function () { toast('つながりませんでした（URLか合言葉が違うかも）'); });
       return;
     }
+    var ns = t.closest('[data-navstep]'); if (ns) { lsSet('hc.navstep', String(Math.max(0, Math.min(10, navStep() + Number(ns.getAttribute('data-navstep')))))); fitShell(); render(); return; }
     if (t.closest('#exportPending')) { exportMonths(pendingMonths()); return; }
     if (t.closest('#restAdd')) { UI.restForm = true; render(); return; }
     if (t.closest('#restSave')) { var er = addRest($('restFrom').value, $('restTo').value); if (er) { toast(er); return; } UI.restForm = false; toast('おやすみ期間を決めました'); render(); return; }
