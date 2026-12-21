@@ -112,7 +112,7 @@
   .rt h1 { font-size: 27px; line-height: 1.3; margin: 18px 0 6px; font-weight: 700; letter-spacing: .01em; }
   .rt p.s { color: var(--muted); margin: 0; font-size: 15px; line-height: 1.6; }
   .rt-vis { flex: 1; display: grid; place-items: center; padding: 22px 0; }
-  .ring { width: 180px; height: 180px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; position: relative; }
+  .ring { margin: 0 auto; width: 180px; height: 180px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; position: relative; }
   .ring:after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--acc); animation: spin 3s linear infinite; }
   .ring svg { width: 74px; height: 74px; stroke: var(--ink); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -394,7 +394,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.17';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.18';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
