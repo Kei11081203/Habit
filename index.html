@@ -330,7 +330,7 @@ var CONFIG = {
       { k: 'timer', habit: 'en',   icon: 'talk', t: '英語の時間です', run: '英語中', s: '◎{great}分　○単語{ok}分 か AIと英語で{ok}分話す', btn: '英語スタート', end: '今日はここまで' },
       { k: 'timer', habit: 'ex',   icon: 'ex',   t: '今日は{ex}です', run: '{ex}中', s: '◎{great}分　○ストレッチ{ok}分', btn: 'スタート', end: '終わった' },
     ] },
-    lunch: { name: 'Lunch', jp: '昼', next: '夜に会いましょう', at: '21:30', steps: [
+    lunch: { name: 'Lunch', jp: '昼', next: '夜に会いましょう', at: '21:00', steps: [
       { k: 'lunch', habit: 'lunch', icon: 'food', t: 'お昼は何を食べますか？', s: '選んだものが今日の昼食になります' },
       { k: 'tap', snack: true, icon: 'shake', t: '16時ごろ：プロテインとナッツ', s: 'プロテイン60g＋ナッツ30g（記録のみ・判定には入りません）', btn: '食べた' }
     ] },
@@ -391,10 +391,11 @@ var CONFIG = {
   ],
   stepsQuick: [5000, 10000, 15000, 20000],   // 歩数の候補（あとは±500で調整）
   photoStart: '2027-01-01',
+  baseNote: '2026/12 ・ 97.15kg ・ 美容院直後',   // 基準の3枚を撮ったときのメモ（BODYタブの基準に出る）
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.19';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.21';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -903,19 +904,19 @@ function viewPhoto() {
   var PI = { front: '<circle cx="12" cy="5" r="2.5"/><path d="M8 21v-7l-2-1 1-5h10l1 5-2 1v7"/>', hairline: '<path d="M5 13c0-5 3-9 7-9s7 4 7 9"/><path d="M6 10c3-2 9-2 12 0"/>', crown: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/>' };
   var seg = '<div class="ptabs" role="tablist">' + CONFIG.photos.map(function (p) { return '<button role="tab" data-cmp="' + p.id + '" aria-selected="' + (UI.cmp === p.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + PI[p.id] + '</svg>' + esc(p.label) + '</button>'; }).join('') + '</div>';
   var seg2 = '<div class="pspan"><span class="note">期間</span><div class="pseg">' + [['d7', '日'], ['w6', '週'], ['m6', '月'], ['h6', '半年']].map(function (x) { return '<button data-span="' + x[0] + '" aria-pressed="' + (UI.span === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
-  var baseCard = '<section class="card" style="border-color:var(--acc2)"><h2>基準（比べるときのスタート）</h2><div class="shots">' + CONFIG.photos.map(function (p) {
+  var baseCard = '<section class="card" style="border-color:var(--acc2)"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><span class="mono">Base · 基準</span>' + (CONFIG.baseNote ? '<span class="note">' + esc(CONFIG.baseNote) + '</span>' : '') + '</div><div class="shots">' + CONFIG.photos.map(function (p) {
     var k = photoKey('base', p.id), has = PHOTO_KEYS[k];
     var pic = has ? '<button class="thumb" data-view="' + k + '" aria-label="' + esc('基準の' + p.label + 'を大きく見る') + '"><img class="thumb" data-photo="' + k + '" alt=""></button>' : '<div class="thumb empty">まだ</div>';
-    var btn = has ? '<button class="secondary small" style="height:36px;font-size:12px" data-basere="' + p.id + '">撮り直す</button>' : '<button class="primary small" style="height:36px;font-size:12px" data-basecam="' + p.id + '">撮る</button>';
+    var btn = has ? '' : '<button class="primary small" style="height:36px;font-size:12px" data-basecam="' + p.id + '">撮る</button>';   // 撮った基準は取り直さない
     return '<div class="shot">' + pic + '<div style="font-size:12px;text-align:center"><b>' + esc(p.label) + '</b></div>' + btn + '</div>';
-  }).join('') + '</div><div class="note" style="margin-top:10px">ここで撮った3枚を、比べるときの基準にします。</div></section>';
+  }).join('') + '</div><div class="note" style="margin-top:10px">比べるときのスタートの3枚です。撮り直しはできません。</div></section>';
   var pts = comparePoints(UI.span, t);
   var grid = '<div class="shots">' + pts.map(function (pt) {
     var d = photoInWindow(k, pt.from, pt.to);
     return '<div class="shot">' + (d ? thumbHTML(d, k) : '<div class="thumb empty">なし</div>') + '<div style="font-size:12px;text-align:center"><b>' + esc(pt.label) + '</b><br><span class="note">' + (d ? md(d) + (weightOn(d) != null ? ' ・ ' + fx(weightOn(d), 1) + 'kg' : '') : '—') + '</span></div></div>';
   }).join('') + '</div>';
   var spanNote = { d7: '1日前〜6日前', w6: '1週間前〜6週間前', m6: '1か月前〜6か月前', h6: '半年前〜3年前' }[UI.span];
-  return today + baseCard + '<section class="card"><span class="mono">Compare · 比べる</span>' + seg + seg2 + '<div class="note" style="margin:12px 0 8px">' + esc(kindLabel(k)) + '：' + spanNote + '</div>' + grid + '</section>';
+  return baseCard + today + '<section class="card"><span class="mono">Compare · 比べる</span>' + seg + seg2 + '<div class="note" style="margin:12px 0 8px">' + esc(kindLabel(k)) + '：' + spanNote + '</div>' + grid + '</section>';
 }
 
 /* ===================== 画面：記録一覧・週 ===================== */
@@ -1256,7 +1257,7 @@ function downscale(file) {
 function openViewer(k) {
   var parts = k.split('|'), v = $('viewer');
   v.innerHTML = '<div class="bar2"><b>' + esc((parts[0] === 'base' ? '基準' : jpDate(parts[0])) + ' ' + kindLabel(parts[1])) + '</b><button class="iconbtn" id="viewClose" style="color:#fff" aria-label="閉じる">✕</button></div><img data-photo="' + k + '" alt="' + esc(kindLabel(parts[1])) + 'の写真">' +
-    '<div class="bar3"><button class="secondary small" id="viewDelete" data-key="' + k + '" style="background:transparent;color:#fff;border-color:#fff">この写真を消す</button></div>';
+    (k.indexOf('base|') === 0 ? '' : '<div class="bar3"><button class="secondary small" id="viewDelete" data-key="' + k + '" style="background:transparent;color:#fff;border-color:#fff">この写真を消す</button></div>');
   v.classList.remove('hidden'); hydratePhotos();
 }
 function exportPhotos(ym) {
