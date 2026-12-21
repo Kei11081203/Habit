@@ -394,7 +394,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.13';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.14';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -642,7 +642,7 @@ var TABS = [
   ['log', 'LOG', '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>'],
   ['progress', 'PROGRESS', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
   ['body', 'BODY', '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'],
-  ['vault', 'VAULT', '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>']
+  ['vault', 'SETTINGS', '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>']
 ];
 function renderTabs() {
   var cur = UI.tab === 'day' ? 'log' : UI.tab;
@@ -651,7 +651,7 @@ function renderTabs() {
   }).join('');
 }
 function renderHeader() {
-  var eye = { today: 'Habit Chain', day: 'Record', log: 'Log', progress: 'Progress', body: 'Body', vault: 'Vault' }[UI.tab];
+  var eye = { today: 'Habit Chain', day: 'Record', log: 'Log', progress: 'Progress', body: 'Body', vault: 'Settings' }[UI.tab];
   var d = UI.tab === 'day' ? UI.date : (UI.tab === 'today' ? routineDate() : clampTrack(todayStr()));
   $('hdrEye').textContent = eye;
   if (todayStr() < CONFIG.planStart) {
@@ -742,7 +742,7 @@ function viewRoutine() {
           : '<div style="text-align:center"><div class="ring">' + icon('scale') + '</div><div class="goal">今日の記録はまだ届いていません。<br>少し待ってから、もう一度取り込めます</div></div>';
         btn = wv != null ? '<button class="primary" data-rt="next">次へ</button>' : '<button class="primary" data-rt="act">もう一度取り込む</button>';
       } else if (ws === 'err') { vis = '<div style="text-align:center"><div class="ring">' + icon('scale') + '</div><div class="goal">取り込めませんでした。電波を確かめて、もう一度押してください</div></div>'; btn = '<button class="primary" data-rt="act">もう一度取り込む</button>'; }
-      else if (!gasOnline() && !notStarted()) { vis = '<div style="text-align:center"><div class="ring">' + icon('scale') + '</div><div class="goal">体重とつながっていません。<br>VAULTでURLと合言葉を入れてください</div></div>'; btn = '<button class="primary" data-rt="next">測った（次へ）</button>'; }
+      else if (!gasOnline() && !notStarted()) { vis = '<div style="text-align:center"><div class="ring">' + icon('scale') + '</div><div class="goal">体重とつながっていません。<br>SETTINGSでURLと合言葉を入れてください</div></div>'; btn = '<button class="primary" data-rt="next">測った（次へ）</button>'; }
       else { vis = '<div class="ring">' + icon('scale') + '</div>'; btn = '<button class="primary" data-rt="act">測った（取り込む）</button>'; }
     } else if (s.k === 'lunch') {
       var sat = toDate(date).getDay() === 6, lo = [['soba', '◎', 'そば200g＋サラダチキン'], ['conv', '○', '低カロリーのコンビニ']];
@@ -1426,7 +1426,7 @@ function coach() {
 function weightCard() {
   if (!BODY.plan || !series('体重').length) {
     return '<section class="card"><div class="mono">Trend weight · 7日平均</div><div class="note" style="margin-top:10px;line-height:1.7">' +
-      (gasOnline() ? '朝のルーティンで体重を取り込むと、ここに出ます。' : 'VAULTで体重（スプレッドシート）とつなぐと、ここに出ます。') + '</div></section>';
+      (gasOnline() ? '朝のルーティンで体重を取り込むと、ここに出ます。' : 'SETTINGSで体重（スプレッドシート）とつなぐと、ここに出ます。') + '</div></section>';
   }
   var w = series('体重'), last = w[w.length - 1], tr = trend('体重'), tr7 = avgAt(w, new Date(last.t - 7 * DAYMS));
   var i = stageInfo(), wk = weekly(), cc = coach(), days = measuredDays(), t = bToday();
