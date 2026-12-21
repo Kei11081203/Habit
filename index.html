@@ -162,6 +162,9 @@
   .vid iframe { width: 100%; height: 100%; border: 0; display: block; }
 
   /* Habit Chain：体重・PROGRESS・VAULT */
+  /* 画面全体は動かさず、中身だけをスクロールする（下のタブがずれないように） */
+  html, body { height: 100%; overflow: hidden; }
+  #scroller { position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   .blue { color: var(--acc) !important; }
   .amber { color: #f2b45a !important; }
   .wbig { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
@@ -229,10 +232,10 @@
 </style>
 </head>
 <body>
-<div class="app">
+<div id="scroller"><div class="app">
   <header><div class="hd"><div><div class="mono" id="hdrEye"></div><div class="hdrow"><b class="num" id="hdrDay"></b><span id="hdrDate"></span></div></div><div class="hdr-r"><div class="mono" id="hdrRLabel">Momentum</div><b class="num" id="hdrRemain"></b></div></div></header>
   <main id="view"></main>
-</div>
+</div></div>
 <nav class="tabs" aria-label="画面切り替え"><div class="in" id="tabs"></div></nav>
 <div id="cam" class="cam hidden" role="dialog" aria-modal="true" aria-label="写真を撮る"></div>
 <div id="viewer" class="viewer hidden" role="dialog" aria-modal="true" aria-label="写真を見る"></div>
@@ -356,7 +359,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.2';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.3';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -772,7 +775,7 @@ function viewRoutine() {
   }
   return practice + tabs + card + recordCard(date, notStarted() ? PRACTICE : entry(date), true);
 }
-function rtAdvance(e, key) { UI.stepsDraft = null; e.rt[key] = rtIdx(e, key) + 1; e.rt.run = null; rtSave(); render(); if (typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, 0); }
+function rtAdvance(e, key) { UI.stepsDraft = null; e.rt[key] = rtIdx(e, key) + 1; e.rt.run = null; rtSave(); render(); if (typeof toTop === "function") toTop(); }
 function rtAction(kind, arg) {
   var date = routineDate(), e = rtEntry(), key = currentKey(e, date), st = stepsFor(key, date), i = rtIdx(e, key), s = st[i];
   if (kind === 'back') {
@@ -1607,6 +1610,7 @@ function exportMonths(months) {
 function monthJp(m) { return Number(m.slice(5)) + '月'; }
 
 /* ===================== 描画と操作 ===================== */
+function toTop() { var sc = $('scroller'); if (sc) sc.scrollTop = 0; }
 function topBanners() {
   if (UI.tab !== 'today' || notStarted()) return '';
   var pend = pendingMonths();
@@ -1646,13 +1650,13 @@ function init() {
   setInterval(function () { tick(); var d = routineDate(); if (d !== lastDate) { lastDate = d; if (UI.tab === 'today') render(); } }, 1000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { checkUpdate(false); if (UI.tab === 'today') render(); } });
   setTimeout(function () { checkUpdate(false); }, 1500);
-  $('tabs').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-tab]'); if (!b) return; UI.tab = b.getAttribute('data-tab'); UI.fuel = false; render(); window.scrollTo(0, 0); });
+  $('tabs').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-tab]'); if (!b) return; UI.tab = b.getAttribute('data-tab'); UI.fuel = false; render(); toTop(); });
   if (gasOnline() && !notStarted()) bodyFetch().then(function () { if (UI.tab === 'today' || UI.tab === 'progress') render(); }).catch(function () {});
   var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (UI.tab === 'progress') drawWeightChart(); }, 150); });
   var view = $('view');
   view.addEventListener('click', function (ev) {
     var t = ev.target;
-    var rk = t.closest('[data-rk]'); if (rk) { UI.stepsDraft = null; UI.rk = rk.getAttribute('data-rk'); UI.rkDate = routineDate(); render(); window.scrollTo(0, 0); return; }
+    var rk = t.closest('[data-rk]'); if (rk) { UI.stepsDraft = null; UI.rk = rk.getAttribute('data-rk'); UI.rkDate = routineDate(); render(); toTop(); return; }
     var ra = t.closest('[data-rt]'); if (ra) {
       var a = ra.getAttribute('data-rt');
       if (a === 'practiceReset') { PRACTICE = { values: {}, rt: {} }; UI.rk = null; render(); return; }
@@ -1664,7 +1668,7 @@ function init() {
     if (t.closest('[data-road]')) { UI.roadOpen = !UI.roadOpen; render(); return; }
     var rg = t.closest('[data-rg]'); if (rg) { UI.range = Number(rg.getAttribute('data-rg')); render(); return; }
     var mt = t.closest('[data-met]'); if (mt) { UI.metric = mt.getAttribute('data-met'); render(); return; }
-    var gt = t.closest('[data-gotab]'); if (gt) { UI.tab = gt.getAttribute('data-gotab'); render(); window.scrollTo(0, 0); return; }
+    var gt = t.closest('[data-gotab]'); if (gt) { UI.tab = gt.getAttribute('data-gotab'); render(); toTop(); return; }
     var wkb = t.closest('[data-wk]'); if (wkb) { var cw = weekOf(UI.wk || clampTrack(todayStr())); UI.wk = Number(wkb.getAttribute('data-wk')) < 0 ? addDays(cw.from, -1) : addDays(cw.to, 1); render(); return; }
     if (t.closest('#syncNow')) { var sb = t.closest('#syncNow'); sb.disabled = true; sb.textContent = '取り込み中…'; bodySync().then(function (d) { toast(d.added > 0 ? d.added + '件取り込みました' : '新しい記録はありません'); render(); }, function () { toast('取り込めませんでした'); render(); }); return; }
     if (t.closest('#sendNow')) { sendPending().then(function () { toast('送りました'); render(); }, function () { toast('送れませんでした'); }); return; }
@@ -1690,7 +1694,7 @@ function init() {
     var bc = t.closest('[data-basecam]'); if (bc) { openCamera(bc.getAttribute('data-basecam'), { date: 'base', onDone: function () { render(); } }); return; }
     var br = t.closest('[data-basere]'); if (br) { if (br.getAttribute('data-sure') !== '1') { br.setAttribute('data-sure', '1'); br.textContent = 'もう一度押すと撮り直し'; return; } openCamera(br.getAttribute('data-basere'), { date: 'base', onDone: function () { render(); } }); return; }
     var vw = t.closest('button[data-view]'); if (vw) { openViewer(vw.getAttribute('data-view')); return; }
-    var go = t.closest('a[data-go]'); if (go) { ev.preventDefault(); UI.date = go.getAttribute('data-go'); UI.tab = 'day'; render(); window.scrollTo(0, 0); return; }
+    var go = t.closest('a[data-go]'); if (go) { ev.preventDefault(); UI.date = go.getAttribute('data-go'); UI.tab = 'day'; render(); toTop(); return; }
     var se = t.closest('button[data-series]'); if (se) { UI.series = se.getAttribute('data-series'); render(); return; }
     if (t.closest('#doUpdate')) { location.replace(location.pathname + '?v=' + encodeURIComponent(NEW_VERSION || Date.now())); return; }
     if (t.closest('#checkUpd')) { checkUpdate(true); return; }
