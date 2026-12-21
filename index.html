@@ -193,6 +193,13 @@
   .pseg { display: flex; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
   .pseg button { border: 0; background: none; color: var(--muted); font-size: 12px; padding: 6px 12px; border-radius: 8px; min-height: 32px; }
   .pseg button[aria-pressed=true] { background: rgba(255,255,255,.08); color: var(--ink); }
+  .setup { margin-top: 28px; display: flex; flex-direction: column; gap: 10px; }
+  .setup-head { display: flex; align-items: baseline; gap: 10px; padding: 14px 4px 2px; border-top: 1px dashed var(--line2); }
+  .setup .card { background: transparent; border-style: dashed; padding: 14px 18px; border-radius: 20px; }
+  .setup .card h2 { margin-bottom: 6px; }
+  .setup .card p { font-size: 12px !important; }
+  .setup .primary { height: 44px; background: var(--card2); color: var(--ink); border: 1px solid var(--line2); box-shadow: none; font-size: 14px; border-radius: 14px; }
+  .setup .secondary { height: 44px; font-size: 14px; border-radius: 14px; }
   .blue { color: var(--acc) !important; }
   .amber { color: #f2b45a !important; }
   .wbig { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
@@ -387,7 +394,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.9';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.11';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -1136,7 +1143,7 @@ function viewVault() {
     return '<div class="' + stt + '">' + monthJp(m) + '<small>' + { now: '今月', done: '済み', todo: 'まだ', none: '—' }[stt] + '</small></div>';
   }).join('');
   var pendN = pend.reduce(function (a, m) { return a + (pm[m] || 0); }, 0);
-  var backup = '<section class="card"><div style="display:flex;justify-content:space-between"><span class="mono">Backup · 写真の書き出し</span><span class="note">記録はスプレッドシートへ</span></div>' +
+  var backup = '<section class="card"><div style="display:flex;justify-content:space-between"><span class="mono">Backup · 写真の書き出し</span></div>' +
     (cells ? '<div class="mcell" style="grid-template-columns:repeat(' + months.length + ',minmax(0,1fr))">' + cells + '</div>' : '') +
     (pend.length ? '<div class="kv" style="margin-top:8px"><span>まだ書き出していない月</span><b class="amber">' + pend.map(monthJp).join('・') + '（約' + pendN + '枚）</b></div><button class="primary" id="exportPending" style="margin-top:8px">まとめて書き出す（' + pend.map(monthJp).join('・') + '）</button>' : '<div class="note" style="margin-top:10px">終わった月の写真は、すべて書き出し済みです。</div>') +
     '<details style="margin-top:10px"><summary class="note" style="cursor:pointer;padding:6px 0">月を選んで書き出す・写真を戻す</summary><label class="field" style="font-size:13px;margin:8px 0">書き出す月<input type="month" id="photoMonth" value="' + cur + '"></label>' +
@@ -1154,7 +1161,8 @@ function viewVault() {
   var app = '<section class="card"><h2>アプリの版</h2><div class="kv"><span>今の版</span><b>' + APP_VERSION + '</b></div><div class="note" id="diag" style="font-family:monospace;font-size:11px;margin-top:6px"></div><button class="secondary small" id="checkUpd" style="margin-top:10px">新しい版があるか確かめる</button></section>';
   var file = '<section class="card"><h2>記録のファイル（念のため）</h2><div style="display:flex;flex-direction:column;gap:8px"><button class="secondary small" id="export">記録をファイルに書き出す</button><button class="secondary small" id="importBtn">記録をファイルから復元する</button></div><input type="file" id="importFile" accept="application/json,.json" class="hidden">' +
     '<div id="importConfirm" class="hidden" style="margin-top:10px"><p style="margin:0 0 10px;font-size:14px">今の記録を、選んだファイルの内容で置き換えます。よろしいですか？（写真は変わりません）</p><div class="grid2"><button class="secondary small" id="importCancel">やめる</button><button class="primary small" id="importOk">置き換える</button></div></div></section>';
-  return conn + backup + rest + videoCard('morning') + videoCard('bath') + app + file;
+  var setupHead = '<div class="setup-head"><span class="mono">Setup</span><span class="note">最初の1回だけ。ふだんは触らなくてOK</span></div>';
+  return backup + rest + app + '<div class="setup">' + setupHead + conn + videoCard('morning') + videoCard('bath') + '</div>';
 }
 /* ===================== カメラ ===================== */
 var CAM = { opts: {}, stream: null, kind: null, facing: 'user', ghost: true, timer: 0, busy: false, shot: null };
