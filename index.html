@@ -403,7 +403,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.27';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.28';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -722,7 +722,7 @@ function viewRoutine() {
   var date = routineDate(), e = rtEntry(), key = currentKey(e, date), R = CONFIG.routine[key], st = stepsFor(key, date), i = rtIdx(e, key), s = st[i];
   var tabs = '<div class="rtabs" role="group" aria-label="ルーティンの切り替え">' + RK.map(function (k) {
     var done = rtDone(e, k, date);
-    return '<button class="mono' + (k === key ? ' on' : (done ? ' fin' : '')) + '" data-rk="' + k + '" aria-pressed="' + (k === key) + '">' + (done ? '✓ ' : '') + CONFIG.routine[k].name + '</button>';
+    return '<button class="mono' + (k === key ? ' on' : '') + (done ? ' fin' : '') + '" data-rk="' + k + '" aria-pressed="' + (k === key) + '">' + (done ? '✓ ' : '') + CONFIG.routine[k].name + '</button>';
   }).join('') + '</div>';
   var practice = notStarted() ? '<div class="good">' + jpDate(CONFIG.trackStart) + 'までは練習モードです。押しても記録は保存されません。<button class="rt-back" data-rt="practiceReset" style="color:#a9c6ff;text-decoration:underline">練習を最初から</button></div>' : '';
   var card;
