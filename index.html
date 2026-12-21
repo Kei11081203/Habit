@@ -394,7 +394,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.18';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.19';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -744,7 +744,8 @@ function viewRoutine() {
       else if (ws === 'done') {
         vis = wv != null ? '<div style="text-align:center"><div class="note">今日の体重は</div><div class="big num" style="font-size:60px;margin-top:6px">' + fx(wv, 2) + '<small class="note" style="font-size:16px"> kg</small></div><div class="goal">7日平均 ' + fx(trend('体重'), 2) + ' kg</div></div>'
           : '<div style="text-align:center"><div class="ring">' + icon('scale') + '</div><div class="goal">今日の記録はまだ届いていません。<br>少し待ってから、もう一度取り込めます</div></div>';
-        btn = wv != null ? '<button class="primary" data-rt="next">次へ</button>' : '<button class="primary" data-rt="act">もう一度取り込む</button>';
+        btn = wv != null ? '<button class="primary" data-rt="next">次へ</button><button class="rt-skip" data-rt="act">もう一度取り込む</button>' : '<button class="primary" data-rt="act">もう一度取り込む</button>';
+        skip = false;
       } else if (ws === 'err') { vis = '<div style="text-align:center"><div class="ring">' + icon('scale') + '</div><div class="goal">取り込めませんでした。電波を確かめて、もう一度押してください</div></div>'; btn = '<button class="primary" data-rt="act">もう一度取り込む</button>'; }
       else if (!gasOnline() && !notStarted()) { vis = '<div style="text-align:center"><div class="ring">' + icon('scale') + '</div><div class="goal">体重とつながっていません。<br>SETTINGSでURLと合言葉を入れてください</div></div>'; btn = '<button class="primary" data-rt="next">測った（次へ）</button>'; }
       else { vis = '<div class="ring">' + icon('scale') + '</div>'; btn = '<button class="primary" data-rt="act">測った（取り込む）</button>'; }
