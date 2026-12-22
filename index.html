@@ -404,7 +404,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.34';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.35';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -759,7 +759,7 @@ function viewRoutine() {
     var ic = s.icon === 'ex' ? (exToday(date) === '筋トレ' ? 'dumb' : 'bike') : s.icon;
     if (s.k === 'bath') {
       var sl = s.slot || 'bath';
-      vis = PHOTO_KEYS[vkey(sl)] ? '<video id="rtVideo" data-vkey="' + vkey(sl) + '" class="myvid" playsinline controls preload="metadata"></video>' :
+      vis = PHOTO_KEYS[vkey(sl)] ? '<video id="rtVideo" data-vkey="' + vkey(sl) + '"' + (sl === 'wake' ? ' data-rep="3"' : '') + ' class="myvid" playsinline controls preload="metadata"></video>' :
         '<div><div class="ring">' + icon(s.icon || 'bath') + '</div><div class="goal">SETTINGSで、ここで流す' + esc(VSLOTS[sl].label) + 'を選べます</div></div>';
       skip = true;
       btn = '<button class="primary" data-rt="act">' + esc(s.btn) + '</button>';
@@ -1070,7 +1070,13 @@ function putVideo(slot, file) {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   });
 }
-function hydrateVideo() { var el = $('rtVideo'); if (el) photoURL(el.getAttribute('data-vkey')).then(function (u) { if (u) el.src = u; }).catch(function () {}); }
+function hydrateVideo() {
+  var el = $('rtVideo'); if (!el) return;
+  photoURL(el.getAttribute('data-vkey')).then(function (u) { if (u) el.src = u; }).catch(function () {});
+  // 起床の動画は3回続けて流す（1回再生を押せば、あとは自動でくり返す）
+  var rep = Number(el.getAttribute('data-rep') || 1), n = 1;
+  if (rep > 1) el.addEventListener('ended', function () { if (n < rep) { n++; el.currentTime = 0; el.play().catch(function () {}); } else n = 1; });
+}
 function videoCard(slot) {
   var V = VSLOTS[slot], has = PHOTO_KEYS[V.key];
   var now = has ? '自分の動画' : (slot === 'morning' && CONFIG.videos && CONFIG.videos.length ? 'YouTube' : 'なし');
