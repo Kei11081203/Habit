@@ -157,7 +157,7 @@
   .rung.now .dt i { background: var(--acc); box-shadow: 0 0 0 5px rgba(76,141,255,.18); }
   .rung .tx { padding-bottom: 14px; } .rung .tx .mono { font-size: 10px; } .rung .tx div.l { font-size: 15px; font-weight: 600; line-height: 1.5; margin-top: 2px; }
   .vid { width: 72%; aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; border: 1px solid var(--line); background: #000; }
-  .myvid { width: 100%; max-height: 62vh; border-radius: 18px; background: #000; border: 1px solid var(--line); }
+  .myvid { width: 100%; max-height: 62vh; object-fit: contain; border-radius: 18px; background: #000; border: 1px solid var(--line); }
   .vid.wide { width: 100%; aspect-ratio: 16 / 9; }
   .vid iframe { width: 100%; height: 100%; border: 0; display: block; }
 
@@ -348,6 +348,7 @@ var CONFIG = {
       { k: 'timer', habit: 'ex',   icon: 'ex',   t: '今日は{ex}です', run: '{ex}中', s: '◎{great}分　○ストレッチ{ok}分', btn: 'スタート', end: '終わった' },
     ] },
     lunch: { name: 'Lunch', jp: '昼', next: '夜に会いましょう', at: '21:00', steps: [
+      { k: 'bath', slot: 'lunch', icon: 'food', t: 'お昼の前に、この動画を', s: '選ぶのは、見終わってから', btn: '見た・お昼を選ぶ' },
       { k: 'lunch', habit: 'lunch', icon: 'food', t: 'お昼は何を食べますか？', s: '選んだものが今日の昼食になります' },
       { k: 'tap', snack: true, icon: 'shake', t: '16時ごろ：プロテインとナッツ', s: 'プロテイン60g＋ナッツ30g（記録のみ・判定には入りません）', btn: '食べた' }
     ] },
@@ -412,7 +413,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.36';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-22.37';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -1069,7 +1070,7 @@ function reflectSet(k, val) {
 function videoId(url) { var m = String(url || '').match(/(?:shorts\/|youtu\.be\/|[?&]v=|embed\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : ''; }
 function todayVideo(date) { var vs = CONFIG.videos || []; if (!vs.length) return ''; var n = Math.max(0, diffDays(CONFIG.trackStart, date)); return vs[n % vs.length]; }
 
-var VSLOTS = { wake: { key: 'video|wake', label: '起きる前の動画', desc: '朝いちばん、布団の中で見る短い動画です（縦型のショート1本、30秒くらい）。' }, morning: { key: 'video|main', label: '朝の動画', desc: '内省のあとに流す動画です。YouTubeのリンクより優先して流れます。' }, bath: { key: 'video|bath', label: 'お風呂の動画', desc: '夜のルーティンの最初、お風呂のときに流す動画です。' } };
+var VSLOTS = { wake: { key: 'video|wake', label: '起きる前の動画', desc: '朝いちばん、布団の中で見る短い動画です（縦型のショート1本、30秒くらい）。' }, morning: { key: 'video|main', label: '朝の動画', desc: '内省のあとに流す動画です。YouTubeのリンクより優先して流れます。' }, bath: { key: 'video|bath', label: 'お風呂の動画', desc: '夜のルーティンの最初、お風呂のときに流す動画です。' }, lunch: { key: 'video|lunch', label: 'お昼の動画', desc: '昼のルーティンの最初、お昼を選ぶ前に流す動画です（横向きの動画もそのまま流れます）。' } };
 function vkey(slot) { return VSLOTS[slot].key; }
 function putVideo(slot, file) {
   var k = vkey(slot);
@@ -1209,7 +1210,7 @@ function viewVault() {
   var file = '<section class="card"><h2>記録のファイル（念のため）</h2><div style="display:flex;flex-direction:column;gap:8px"><button class="secondary small" id="export">記録をファイルに書き出す</button><button class="secondary small" id="importBtn">記録をファイルから復元する</button></div><input type="file" id="importFile" accept="application/json,.json" class="hidden">' +
     '<div id="importConfirm" class="hidden" style="margin-top:10px"><p style="margin:0 0 10px;font-size:14px">今の記録を、選んだファイルの内容で置き換えます。よろしいですか？（写真は変わりません）</p><div class="grid2"><button class="secondary small" id="importCancel">やめる</button><button class="primary small" id="importOk">置き換える</button></div></div></section>';
   var setupHead = '<div class="setup-head"><span class="mono">Setup</span><span class="note">最初の1回だけ。ふだんは触らなくてOK</span></div>';
-  return backup + rest + app + '<div class="setup">' + setupHead + conn + videoCard('wake') + videoCard('morning') + videoCard('bath') + '</div>';
+  return backup + rest + app + '<div class="setup">' + setupHead + conn + videoCard('wake') + videoCard('morning') + videoCard('lunch') + videoCard('bath') + '</div>';
 }
 /* ===================== カメラ ===================== */
 var CAM = { opts: {}, stream: null, kind: null, facing: 'user', ghost: true, timer: 0, busy: false, shot: null };
