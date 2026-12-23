@@ -419,7 +419,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-23.40';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-23.42';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -1253,7 +1253,7 @@ function startStream() {
   }).catch(function () { closeCamera(); fallbackCamera(); });
 }
 function stopStream() { if (CAM.stream) { CAM.stream.getTracks().forEach(function (t) { t.stop(); }); CAM.stream = null; } }
-function closeCamera() { stopStream(); CAM.busy = false; $('cam').classList.add('hidden'); $('cam').innerHTML = ''; }
+function closeCamera() { stopStream(); CAM.busy = false; $('cam').classList.add('hidden'); $('cam').innerHTML = ''; setTimeout(fitShell, 300); }
 function fallbackCamera() {
   var p = CONFIG.photos.filter(function (x) { return x.id === CAM.kind; })[0], f = $('camFallback');
   f.setAttribute('capture', p.facing); f.value = ''; f.click();
@@ -1770,7 +1770,7 @@ function render() {
   renderTabs(); renderHeader();
   var V = { today: function () { return viewRoutine().replace('<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span class="mono">Today', weightCard() + '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span class="mono">Today'); }, day: viewDay, body: viewPhoto, log: viewLog, progress: viewProgress, vault: viewVault }[UI.tab] || viewRoutine;
   $('view').innerHTML = updateBanner() + topBanners() + V() + (UI.fuel ? fuelSheet() : '');
-  hydratePhotos(); hydrateVideo(); tick();
+  hydratePhotos(); hydrateVideo(); tick(); fitShell();
   if (UI.tab === 'today') countUpWeight();
   if (UI.tab === 'progress') { drawWeightChart(); var rx = $('rmx'); if (rx && !UI.rmxKeep) rx.scrollLeft = Math.max(0, Number(rx.getAttribute('data-me')) - rx.clientWidth / 2); }
 }
@@ -1800,9 +1800,12 @@ function init() {
   setTimeout(function () { checkUpdate(false); }, 1500);
   $('tabs').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-tab]'); if (!b) return; UI.tab = b.getAttribute('data-tab'); UI.fuel = false; render(); toTop(); });
   if (gasOnline() && !notStarted()) bodyFetch().then(function () { if (UI.tab === 'today' || UI.tab === 'progress') render(); }).catch(function () {});
-  // ピンチやダブルタップでの拡大・縮小を止める（iOSはviewportの指定だけでは止まらないため）
+  // ピンチでの拡大・縮小を止める（iOSはviewportの指定だけでは止まらないため。viewportは変えない＝タブがずれるため）
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
   document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  // カメラや写真の選択から戻ったとき、iPhoneが画面の高さを変えたままにすることがあるので、戻るたびに測り直す
+  ['focus', 'pageshow'].forEach(function (ev) { window.addEventListener(ev, function () { setTimeout(fitShell, 300); }); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(fitShell, 300); });
   fitShell(); window.addEventListener('orientationchange', function () { setTimeout(fitShell, 300); });
   var rz; window.addEventListener('resize', function () { fitShell(); clearTimeout(rz); rz = setTimeout(function () { if (UI.tab === 'progress') drawWeightChart(); }, 150); });
   var view = $('view');
