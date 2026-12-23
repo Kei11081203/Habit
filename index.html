@@ -170,16 +170,9 @@
   #scroller { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   #shell nav.tabs { position: static; flex: none; }
   #shell main { padding-bottom: 28px; }
-  .prow { margin-top: 14px; }
-  .prow-h { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
-  .prow-h svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .pscroll { display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0; padding: 0 0 4px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: 0; }
-  .pscroll::-webkit-scrollbar { display: none; }
-  .pcell { flex: 0 0 84px; display: flex; flex-direction: column; gap: 6px; scroll-snap-align: start; }
-  .pcell.base .thumb { border-color: var(--acc2); }
-  .pcell.now .thumb { border-color: var(--acc); }
-  .pcap { display: flex; flex-direction: column; align-items: center; font-size: 12px; line-height: 1.4; text-align: center; }
-  .pcap .note { font-size: 11px; white-space: nowrap; }
+  /* 全画面の写真：左右にスワイプして同じジャンルの写真を切り替える */
+  #viewer .vpos { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 84px); text-align: center; color: #fff; font-size: 13px; opacity: .85; pointer-events: none; }
+  #viewer .vpos b { display: block; font-size: 15px; margin-bottom: 2px; }
   .rmx { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 12px -20px 0; padding: 0 20px; scrollbar-width: none; }
   .rmx::-webkit-scrollbar { display: none; }
   .rmx-in { position: relative; height: 118px; }
@@ -426,7 +419,7 @@ var CONFIG = {
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-23.39';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-23.40';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -957,24 +950,13 @@ function viewPhoto() {
     var btn = has ? '' : '<button class="primary small" style="height:36px;font-size:12px" data-basecam="' + p.id + '">撮る</button>';   // 撮った基準は取り直さない
     return '<div class="shot">' + pic + '<div style="font-size:12px;text-align:center"><b>' + esc(p.label) + '</b></div>' + btn + '</div>';
   }).join('') + '</div><div class="note" style="margin-top:10px">比べるときのスタートの写真です。撮り直しはできません。</div></section>';
-  // ジャンル（体の正面・顔の正面・生え際・頭頂部）ごとに1行。左から 基準 → 今日 → 過去6つ（期間で切り替え）を横スクロールで並べる
   var pts = comparePoints(UI.span, t);
-  var cell = function (key, label, sub, cls) {
-    return '<div class="pcell' + (cls ? ' ' + cls : '') + '">' + (key ? '<button class="thumb" data-view="' + key + '" aria-label="' + esc(label + 'を大きく見る') + '"><img class="thumb" data-photo="' + key + '" alt=""></button>' : '<div class="thumb empty">なし</div>') +
-      '<div class="pcap"><b>' + esc(label) + '</b><span class="note">' + esc(sub) + '</span></div></div>';
-  };
-  var rows = CONFIG.photos.map(function (p) {
-    var bk = photoKey('base', p.id), tk = photoKey(t, p.id);
-    var h = cell(PHOTO_KEYS[bk] ? bk : null, '基準', (CONFIG.baseNote || '').split(' ・ ')[0] || '—', 'base') +
-      cell(PHOTO_KEYS[tk] ? tk : null, '今日', md(t), 'now');
-    h += pts.map(function (pt) {
-      var d = photoInWindow(p.id, pt.from, pt.to);
-      return cell(d ? photoKey(d, p.id) : null, pt.label, d ? md(d) + (weightOn(d) != null ? ' ・ ' + fx(weightOn(d), 1) + 'kg' : '') : '—');
-    }).join('');
-    return '<div class="prow"><div class="prow-h"><svg viewBox="0 0 24 24" aria-hidden="true">' + PI[p.id] + '</svg>' + esc(p.label) + '</div><div class="pscroll">' + h + '</div></div>';
-  }).join('');
+  var grid = '<div class="shots">' + pts.map(function (pt) {
+    var d = photoInWindow(k, pt.from, pt.to);
+    return '<div class="shot">' + (d ? thumbHTML(d, k) : '<div class="thumb empty">なし</div>') + '<div style="font-size:12px;text-align:center"><b>' + esc(pt.label) + '</b><br><span class="note">' + (d ? md(d) + (weightOn(d) != null ? ' ・ ' + fx(weightOn(d), 1) + 'kg' : '') : '—') + '</span></div></div>';
+  }).join('') + '</div>';
   var spanNote = { d7: '1日前〜6日前', w6: '1週間前〜6週間前', m6: '1か月前〜6か月前', h6: '半年前〜3年前' }[UI.span];
-  return baseCard + today + '<section class="card"><span class="mono">Compare · 比べる</span>' + seg2 + '<div class="note" style="margin:12px 0 4px">左から 基準 → 今日 → ' + spanNote + '。横にスクロールできます</div>' + rows + '</section>';
+  return baseCard + today + '<section class="card"><span class="mono">Compare · 比べる</span>' + seg + seg2 + '<div class="note" style="margin:12px 0 8px">' + esc(kindLabel(k)) + '：' + spanNote + '</div>' + grid + '</section>';
 }
 
 /* ===================== 画面：記録一覧・週 ===================== */
@@ -1318,12 +1300,42 @@ function downscale(file) {
 }
 
 /* ===================== 写真の閲覧・書き出し ===================== */
+// 全画面で左右にスワイプしたときの並び（同じジャンルだけ）：基準 → 今日 → 1〜6日前 → 1〜3週間前 → 1か月前、2か月前…
+function viewerSeq(kind) {
+  var t = todayStr(), seq = [], seen = {};
+  var push = function (d, label) { if (!d) return; var key = photoKey(d, kind); if (seen[key] || !PHOTO_KEYS[key]) return; seen[key] = 1; seq.push({ key: key, label: label }); };
+  push('base', '基準'); push(t, '今日');
+  for (var i = 1; i <= 6; i++) { var di = addDays(t, -i); push(photoInWindow(kind, di, di), i + '日前'); }
+  for (var w = 1; w <= 3; w++) push(photoInWindow(kind, addDays(t, -7 * w - 6), addDays(t, -7 * w)), w + '週間前');
+  for (var m = 1; m <= 36; m++) push(photoInWindow(kind, addDays(addMonths(t, -m - 1), 1), addMonths(t, -m)), m + 'か月前');
+  return seq;
+}
 function openViewer(k) {
-  var parts = k.split('|'), v = $('viewer');
+  var parts = k.split('|'), kind = parts[1], seq = viewerSeq(kind), idx = -1;
+  for (var i = 0; i < seq.length; i++) if (seq[i].key === k) idx = i;
+  if (idx < 0) { seq = [{ key: k, label: parts[0] === 'base' ? '基準' : jpDate(parts[0]) }]; idx = 0; }
+  VIEW = { seq: seq, idx: idx };
+  showViewer();
+}
+var VIEW = null;
+function showViewer() {
+  var it = VIEW.seq[VIEW.idx], k = it.key, parts = k.split('|'), v = $('viewer');
   v.innerHTML = '<div class="bar2"><b>' + esc((parts[0] === 'base' ? '基準' : jpDate(parts[0])) + ' ' + kindLabel(parts[1])) + '</b><button class="iconbtn" id="viewClose" style="color:#fff" aria-label="閉じる">✕</button></div><img data-photo="' + k + '" alt="' + esc(kindLabel(parts[1])) + 'の写真">' +
+    (VIEW.seq.length > 1 ? '<div class="vpos"><b>' + esc(it.label) + '</b>' + (VIEW.idx + 1) + ' / ' + VIEW.seq.length + '</div>' : '') +
     (k.indexOf('base|') === 0 ? '' : '<div class="bar3"><button class="secondary small" id="viewDelete" data-key="' + k + '" style="background:transparent;color:#fff;border-color:#fff">この写真を消す</button></div>');
   v.classList.remove('hidden'); hydratePhotos();
 }
+// 左にスワイプ＝次（古い写真へ）、右にスワイプ＝前
+(function () {
+  var sx = null, sy = 0;
+  document.addEventListener('touchstart', function (e) { var v = $('viewer'); if (!v || v.classList.contains('hidden') || !VIEW || e.touches.length !== 1) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (sx === null || !VIEW) return; var tt = e.changedTouches[0], dx = tt.clientX - sx, dy = tt.clientY - sy; sx = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+    var n = VIEW.idx + (dx < 0 ? 1 : -1); if (n < 0 || n >= VIEW.seq.length) return;
+    VIEW.idx = n; showViewer();
+  }, { passive: true });
+})();
 function exportPhotos(ym) {
   var keys = Object.keys(PHOTO_KEYS).filter(function (k) { return k.slice(0, 7) === ym || k.indexOf('base|') === 0; }).sort();
   if (!keys.length) { toast(ym.replace('-', '年') + '月の写真はありません'); return; }
