@@ -92,6 +92,7 @@
   .memo { font-size: 14px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; }
   /* 写真 */
   .shots { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+  .shots.p4 { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
   .shot { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
   .thumb { width: 100%; aspect-ratio: 3 / 4; border-radius: 14px; background: var(--card2); object-fit: cover; display: block; border: 1px solid var(--line); padding: 0; }
   .thumb.empty { display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: 12px; }
@@ -169,6 +170,16 @@
   #scroller { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   #shell nav.tabs { position: static; flex: none; }
   #shell main { padding-bottom: 28px; }
+  .prow { margin-top: 14px; }
+  .prow-h { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .prow-h svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .pscroll { display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0; padding: 0 0 4px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: 0; }
+  .pscroll::-webkit-scrollbar { display: none; }
+  .pcell { flex: 0 0 84px; display: flex; flex-direction: column; gap: 6px; scroll-snap-align: start; }
+  .pcell.base .thumb { border-color: var(--acc2); }
+  .pcell.now .thumb { border-color: var(--acc); }
+  .pcap { display: flex; flex-direction: column; align-items: center; font-size: 12px; line-height: 1.4; text-align: center; }
+  .pcap .note { font-size: 11px; white-space: nowrap; }
   .rmx { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 12px -20px 0; padding: 0 20px; scrollbar-width: none; }
   .rmx::-webkit-scrollbar { display: none; }
   .rmx-in { position: relative; height: 118px; }
@@ -185,7 +196,7 @@
   .rmx-n .d { font-size: 10px; color: var(--dim); margin-top: 2px; white-space: nowrap; }
   .rmx-me { position: absolute; top: 23px; width: 4px; height: 22px; margin-left: -2px; border-radius: 2px; background: var(--ink); }
   .rmx-me span { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); font: 600 10px "JetBrains Mono", monospace; color: #05070b; background: var(--ink); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
-  .ptabs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border-bottom: 1px solid var(--line); margin: 10px -4px 0; }
+  .ptabs { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); border-bottom: 1px solid var(--line); margin: 10px -4px 0; }
   .ptabs button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 10px; color: var(--dim); font-size: 13px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .ptabs button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .ptabs button[aria-selected=true] { color: var(--ink); border-bottom-color: var(--acc); }
@@ -362,6 +373,7 @@ var CONFIG = {
       { k: 'tap',   icon: 'dryer', t: '髪を乾かしましょう', s: '根元からしっかり', btn: '乾かした' },
       { k: 'tap',   icon: 'tooth', t: '歯をみがきましょう', s: '', btn: 'みがいた' },
       { k: 'photo', photo: 'front' },
+      { k: 'photo', photo: 'face' },
       { k: 'photo', photo: 'hairline' },
       { k: 'photo', photo: 'crown' },
       { k: 'tap',   icon: 'pill',  t: '薬を飲みましょう', s: '寝る前の薬を、水と一緒に', btn: '飲んだ' },
@@ -404,16 +416,17 @@ var CONFIG = {
   study: { boki: { label: '簿記2級', goalHours: 230, from: '2027-01-01', to: '2027-09-30' }, en: { label: '英語', goalHours: null, from: '2027-10-01' } },
   photos: [
     { id: 'front',    label: '体の正面', facing: 'user',        timer: 3, guide: 'body',  tip: 'スマホを置いて、全身が線の間に入るように' },
+    { id: 'face',     label: '顔の正面', facing: 'user',        timer: 0, guide: 'face',  tip: '正面を向いて、あごまで顔全体が枠に入るように' },
     { id: 'hairline', label: '生え際',   facing: 'user',        timer: 0, guide: 'face',  tip: '前髪を上げ、眉と生え際が枠に入るように' },
     { id: 'crown',    label: '頭頂部',   facing: 'environment', timer: 3, guide: 'crown', tip: '頭の真上に手を伸ばし、つむじを円の中心に' }
   ],
   stepsQuick: [5000, 10000, 15000, 20000],   // 歩数の候補（あとは±500で調整）
   photoStart: '2027-01-01',
-  baseNote: '2026/12 ・ 97.15kg ・ 美容院直後',   // 基準の3枚を撮ったときのメモ（BODYタブの基準に出る）
+  baseNote: '2026/12 ・ 97.15kg ・ 美容院直後',   // 基準の写真を撮ったときのメモ（BODYタブの基準に出る）
   photoMaxEdge: 1080,
   photoQuality: 0.72
 };
-var APP_VERSION = '2026-12-22.38';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
+var APP_VERSION = '2026-12-23.39';   // 直すたびに上げる（アプリが新しい版に気づくための番号）
 var STORE_KEY = 'tracker1000.v1';
 var RATE = 0.7;
 /* ===================== 日付と時刻 ===================== */
@@ -914,7 +927,7 @@ function recordCard(date, e, compact) {
   var rf = (e && e.reflect) || {};
   if (rf.today) extra += '<div class="rec"><span>今日の1つ</span><b style="font-family:inherit;text-align:right;max-width:65%">' + esc(rf.today) + '</b></div>';
   if (e && e.workMemo) extra += '<div class="rec"><span>仕事メモ</span><b style="font-family:inherit;font-weight:400;text-align:right;max-width:65%">' + esc(e.workMemo) + '</b></div>';
-  var photos = '<div class="shots" style="margin-top:12px">' + CONFIG.photos.map(function (p) { return '<div class="shot">' + thumbHTML(date, p.id) + '<div class="note" style="text-align:center">' + esc(p.label) + '</div></div>'; }).join('') + '</div>';
+  var photos = '<div class="shots p4" style="margin-top:12px">' + CONFIG.photos.map(function (p) { return '<div class="shot">' + thumbHTML(date, p.id) + '<div class="note" style="text-align:center">' + esc(p.label) + '</div></div>'; }).join('') + '</div>';
   var sym = date < CONFIG.planStart ? '判定はDay1から' : (j.sym === '…' ? '記録中' : (j.sym ? '今日は ' + j.sym : 'まだ記録なし'));
   return '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span class="mono">' + (compact ? 'Today' : 'Record') + '</span><span class="mono">' + esc(sym) + '</span></div>' + rows + extra +
     (memo ? '<div style="margin-top:12px"><div class="note" style="margin-bottom:4px">振り返り</div><div class="memo">' + esc(memo) + '</div></div>' : '') + photos + '</section>';
@@ -931,26 +944,37 @@ function viewDay() {
 /* ===================== 画面：写真（見るだけ。撮るのは朝のルーティン） ===================== */
 function viewPhoto() {
   var t = clampTrack(todayStr());
-  var today = notStarted() ? startNote() : '<section class="card"><h2>' + jpDate(t) + 'の3枚' + (weightOn(t) != null ? ' ・ ' + fx(weightOn(t), 2) + 'kg' : '') + '</h2><div class="shots">' + CONFIG.photos.map(function (p) {
+  var today = notStarted() ? startNote() : '<section class="card"><h2>' + jpDate(t) + 'の写真' + (weightOn(t) != null ? ' ・ ' + fx(weightOn(t), 2) + 'kg' : '') + '</h2><div class="shots p4">' + CONFIG.photos.map(function (p) {
     return '<div class="shot">' + thumbHTML(t, p.id) + '<div style="font-size:13px;font-weight:600;text-align:center">' + esc(p.label) + '</div></div>';
   }).join('') + '</div><div class="note" style="margin-top:10px">撮影は夜のルーティン（歯みがきの後）で行います。写真はこのスマホのアプリの中だけに保存され、写真アプリには入りません。</div></section>';
   var k = UI.cmp;
-  var PI = { front: '<circle cx="12" cy="5" r="2.5"/><path d="M8 21v-7l-2-1 1-5h10l1 5-2 1v7"/>', hairline: '<path d="M5 13c0-5 3-9 7-9s7 4 7 9"/><path d="M6 10c3-2 9-2 12 0"/>', crown: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/>' };
+  var PI = { face: '<circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M9 15c1.7 1.3 4.3 1.3 6 0"/>', front: '<circle cx="12" cy="5" r="2.5"/><path d="M8 21v-7l-2-1 1-5h10l1 5-2 1v7"/>', hairline: '<path d="M5 13c0-5 3-9 7-9s7 4 7 9"/><path d="M6 10c3-2 9-2 12 0"/>', crown: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/>' };
   var seg = '<div class="ptabs" role="tablist">' + CONFIG.photos.map(function (p) { return '<button role="tab" data-cmp="' + p.id + '" aria-selected="' + (UI.cmp === p.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + PI[p.id] + '</svg>' + esc(p.label) + '</button>'; }).join('') + '</div>';
   var seg2 = '<div class="pspan"><span class="note">期間</span><div class="pseg">' + [['d7', '日'], ['w6', '週'], ['m6', '月'], ['h6', '半年']].map(function (x) { return '<button data-span="' + x[0] + '" aria-pressed="' + (UI.span === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
-  var baseCard = '<section class="card" style="border-color:var(--acc2)"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><span class="mono">Base · 基準</span>' + (CONFIG.baseNote ? '<span class="note">' + esc(CONFIG.baseNote) + '</span>' : '') + '</div><div class="shots">' + CONFIG.photos.map(function (p) {
+  var baseCard = '<section class="card" style="border-color:var(--acc2)"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><span class="mono">Base · 基準</span>' + (CONFIG.baseNote ? '<span class="note">' + esc(CONFIG.baseNote) + '</span>' : '') + '</div><div class="shots p4">' + CONFIG.photos.map(function (p) {
     var k = photoKey('base', p.id), has = PHOTO_KEYS[k];
     var pic = has ? '<button class="thumb" data-view="' + k + '" aria-label="' + esc('基準の' + p.label + 'を大きく見る') + '"><img class="thumb" data-photo="' + k + '" alt=""></button>' : '<div class="thumb empty">まだ</div>';
     var btn = has ? '' : '<button class="primary small" style="height:36px;font-size:12px" data-basecam="' + p.id + '">撮る</button>';   // 撮った基準は取り直さない
     return '<div class="shot">' + pic + '<div style="font-size:12px;text-align:center"><b>' + esc(p.label) + '</b></div>' + btn + '</div>';
-  }).join('') + '</div><div class="note" style="margin-top:10px">比べるときのスタートの3枚です。撮り直しはできません。</div></section>';
+  }).join('') + '</div><div class="note" style="margin-top:10px">比べるときのスタートの写真です。撮り直しはできません。</div></section>';
+  // ジャンル（体の正面・顔の正面・生え際・頭頂部）ごとに1行。左から 基準 → 今日 → 過去6つ（期間で切り替え）を横スクロールで並べる
   var pts = comparePoints(UI.span, t);
-  var grid = '<div class="shots">' + pts.map(function (pt) {
-    var d = photoInWindow(k, pt.from, pt.to);
-    return '<div class="shot">' + (d ? thumbHTML(d, k) : '<div class="thumb empty">なし</div>') + '<div style="font-size:12px;text-align:center"><b>' + esc(pt.label) + '</b><br><span class="note">' + (d ? md(d) + (weightOn(d) != null ? ' ・ ' + fx(weightOn(d), 1) + 'kg' : '') : '—') + '</span></div></div>';
-  }).join('') + '</div>';
+  var cell = function (key, label, sub, cls) {
+    return '<div class="pcell' + (cls ? ' ' + cls : '') + '">' + (key ? '<button class="thumb" data-view="' + key + '" aria-label="' + esc(label + 'を大きく見る') + '"><img class="thumb" data-photo="' + key + '" alt=""></button>' : '<div class="thumb empty">なし</div>') +
+      '<div class="pcap"><b>' + esc(label) + '</b><span class="note">' + esc(sub) + '</span></div></div>';
+  };
+  var rows = CONFIG.photos.map(function (p) {
+    var bk = photoKey('base', p.id), tk = photoKey(t, p.id);
+    var h = cell(PHOTO_KEYS[bk] ? bk : null, '基準', (CONFIG.baseNote || '').split(' ・ ')[0] || '—', 'base') +
+      cell(PHOTO_KEYS[tk] ? tk : null, '今日', md(t), 'now');
+    h += pts.map(function (pt) {
+      var d = photoInWindow(p.id, pt.from, pt.to);
+      return cell(d ? photoKey(d, p.id) : null, pt.label, d ? md(d) + (weightOn(d) != null ? ' ・ ' + fx(weightOn(d), 1) + 'kg' : '') : '—');
+    }).join('');
+    return '<div class="prow"><div class="prow-h"><svg viewBox="0 0 24 24" aria-hidden="true">' + PI[p.id] + '</svg>' + esc(p.label) + '</div><div class="pscroll">' + h + '</div></div>';
+  }).join('');
   var spanNote = { d7: '1日前〜6日前', w6: '1週間前〜6週間前', m6: '1か月前〜6か月前', h6: '半年前〜3年前' }[UI.span];
-  return baseCard + today + '<section class="card"><span class="mono">Compare · 比べる</span>' + seg + seg2 + '<div class="note" style="margin:12px 0 8px">' + esc(kindLabel(k)) + '：' + spanNote + '</div>' + grid + '</section>';
+  return baseCard + today + '<section class="card"><span class="mono">Compare · 比べる</span>' + seg2 + '<div class="note" style="margin:12px 0 4px">左から 基準 → 今日 → ' + spanNote + '。横にスクロールできます</div>' + rows + '</section>';
 }
 
 /* ===================== 画面：記録一覧・週 ===================== */
@@ -1316,7 +1340,7 @@ function exportPhotos(ym) {
 }
 function importPhotos(fileList) {
   var files = Array.prototype.slice.call(fileList), ok = 0, ng = 0;
-  var re = /(\d{4}-\d{2}-\d{2}|base)_(front|hairline|crown)/;
+  var re = /(\d{4}-\d{2}-\d{2}|base)_(front|face|hairline|crown)/;
   var next = function (i) {
     if (i >= files.length) { toast(ok + '枚を戻しました' + (ng ? '（' + ng + '枚は名前が合わず読み込めません）' : '')); render(); return; }
     var m = re.exec(files[i].name); if (!m) { ng++; next(i + 1); return; }
